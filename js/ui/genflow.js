@@ -9,7 +9,7 @@
   var gen = 0;   /* 가장 최근 요청만 화면에 반영한다 — 늦게 온 옛 응답은 버린다 */
   var sgen = 0;  /* 따로 풀기 — 자료를 고치거나 새로 만들거나 확정하면 이전 풀이 결과는 버린다 */
   var bgen = 0;  /* 만들기·다시 돌리기도 같은 방식. 예시 요청과 따로 센다 — 예시를 더 본다고 만들던 초안이 버려지면 안 된다 */
-  var st = { concept: null, examples: [], seen: [], pick: -1, py: null, pyFail: false, wait: [], d: null, res: null };
+  var st = { concept: null, examples: [], seen: [], pick: -1, py: null, pyFail: false, wait: [], d: null, res: null, lesson: '', keyPoint: '' };
   var CM = CC.codemission;
   var PY_FAIL = 'Python을 불러오지 못했어요. 새로고침한 뒤 다시 만들어 주세요.';
   var RETRIES = 2;
@@ -25,12 +25,16 @@
   function say(t) { $('#sg-status').textContent = t || ''; }
   /* 만들기 진행 — 서버 단계(SSE)와 이 브라우저에서 돌려 보는 단계를 한 목록에. 다시 만들기도 같은 목록에 잇는다 */
   var prog = null;
-  function progress(first) {
+  function progress(first, title) {
     if (prog) prog.remove();
-    prog = CC.genProgress($('#sg-prog'), first, { title: '문제를 만드는 중이에요', stages: CC.genProgress.BUILD });
+    prog = CC.genProgress($('#sg-prog'), first, { title: title || '문제를 만드는 중이에요', stages: CC.genProgress.BUILD });
     return prog;
   }
   function fail(e) { say(e && e.message ? e.message : '잠시 뒤에 다시 해 주세요.'); }
+  function typeDetail() {
+    var s = $('#sg-type-minor');
+    return s && s.value !== '' ? s.options[s.selectedIndex].textContent : '';
+  }
 
   /* 남은 생성 — 서버가 알려 준 수만 두 생성 버튼 옆에 보인다. 0 이면 두 버튼을 끈다(다시 켜는 건 새로고침 — 한도는 관리자만 늘린다).
      수가 없는 응답(로컬 개발 서버 등)은 그대로 둔다 */
@@ -43,28 +47,42 @@
   }
   function spent(e) { if (e && e.status === 403 && e.body && e.body.left === 0) quota(0); }
 
-  /* 4단계 — 지금 단계만 펼치고, 끝난 단계는 한 줄 요약 + 고치기. reached 는 상태가 남아 있는 가장 먼 단계 */
-  var NAMES = ['수업 내용', '개념 확인', '이야기 고르기', '문제 확인'];
+  /* 현재 단계만 표시한다. 이전 단계는 상단 워크플로우로 돌아간다. */
+  var NAMES = ['문제 분류 선택', '스토리 생성', '미션 조건 설정', '미션 배포'];
   var cur = 1, reached = 1;
   function sums() {
     var c = CM.concept(st.concept), x = st.examples[st.pick];
-    return [$('#gen-lesson').value.trim(), c ? c.label : '', x ? x.title : '', st.d ? val('#sg-title', st.d.title) : ''];
+    var detail = $('#sg-type-minor'), chosen = detail && detail.value !== '' ? detail.options[detail.selectedIndex].textContent : '';
+    return [lessonText(), x ? x.title : '', chosen || (c ? c.label : ''), st.d ? val('#sg-title', st.d.title) : ''];
   }
   function paint() {
     var v = sums();
     [].forEach.call(document.querySelectorAll('.gp-s'), function (li, i) {
       var k = i + 1;
-      li.hidden = k > reached && k !== cur;
+      li.hidden = k !== cur;
       li.querySelector('.gp-body').hidden = k !== cur;
-      li.querySelector('.gp-sum').hidden = k === cur;
+      li.querySelector('.gp-sum').hidden = true;
       li.querySelector('.gp-v').textContent = v[i];
       li.querySelector('.gp-fix').textContent = k < cur ? '고치기' : '보기';
       if (k === 4) li.querySelector('.gp-t').textContent = st.fresh ? '문제가 만들어졌어요' : '문제 확인';
     });
-    $('#gp-count').textContent = cur + ' / 4 ' + NAMES[cur - 1];
     [].forEach.call(document.querySelectorAll('.gp-bar i'), function (b, i) { b.classList.toggle('on', i < cur); });
+    [].forEach.call(document.querySelectorAll('.gp-work-step'), function (b) {
+      var n = +b.dataset.workStep;
+      b.classList.toggle('active', n === cur);
+      b.classList.toggle('completed', n < cur);
+      b.classList.toggle('pending', n > cur);
+      if (n === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    [].forEach.call(document.querySelectorAll('.gp-work-line'), function (line, i) { line.classList.toggle('completed', i + 1 < cur); });
   }
   function go(n) { if (n === 4) st.fresh = false; cur = n; if (n > reached) reached = n; paint(); }
+  function stepMode() { return $('#gp-quick').hidden; }
+  function lessonText() {
+    if (stepMode()) { var s = $('#sg-type-major'); return s && s.value ? s.options[s.selectedIndex].textContent : ''; }
+    return $('#gen-lesson').value.trim();
+  }
+  function keyText() { return stepMode() ? typeDetail() : $('#gen-key').value.trim(); }
   /* 앞 단계의 입력이 바뀌면 그 뒤 상태는 버린다(초안 포함) — 옛 초안이 새 개념 옆에 남지 않게 */
   function drop(n) {
     reached = n; sgen++; st.d = null; st.fresh = false;
@@ -72,7 +90,10 @@
     if (prog) { prog.remove(); prog = null; }
   }
   /* 만드는 동안은 개념을 바꾸지 못한다 — 바꾸면 이미 차감된 초안이 어디에도 못 붙는다 */
-  function busy(on) { $('#sg-concept-pick').disabled = on; $('#sg-concept').disabled = on; }
+  function busy(on) {
+    $('#sg-concept-pick').disabled = on; $('#sg-concept').disabled = on;
+    $('#sg-type-major').disabled = on; $('#sg-type-minor').disabled = on || !$('#sg-type-major').value;
+  }
   /* 만든 문제가 있는데 뒤 상태를 버려야 하면 먼저 묻는다 — 조용히 잃지 않는다 */
   function ask(yes, no) {
     var box = $('#gp-confirm');
@@ -83,14 +104,11 @@
   }
   function tab(name, noSave) {
     var q = name === 'quick';
-    $('#gt-step').setAttribute('aria-selected', q ? 'false' : 'true');
-    $('#gt-quick').setAttribute('aria-selected', q ? 'true' : 'false');
-    $('#gt-step').tabIndex = q ? -1 : 0; $('#gt-quick').tabIndex = q ? 0 : -1;
     $('#gp-step').hidden = q; $('#gp-quick').hidden = !q;
     /* 수업 내용·핵심·난이도는 두 방식이 같이 쓴다 — 칸을 복제하지 않고 보이는 쪽으로 옮긴다(값이 그대로 따라온다) */
     var f = $('#gen-fields');
     if (q) $('#gp-quick-slot').appendChild(f); else $('.gp-s[data-step="1"] .gp-act').parentNode.insertBefore(f, $('.gp-s[data-step="1"] .gp-act'));
-    if (!noSave && CC.prefs) CC.prefs.set('genTab', name);
+    $('#gen-lesson-row').hidden = !q; $('#gen-key-row').hidden = !q;
   }
 
   function pick(i) {
@@ -99,6 +117,7 @@
       b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
     });
     $('#sg-build').disabled = i < 0 || !!st.spent;
+    $('#sg-next').disabled = i < 0;
     paint();
   }
 
@@ -122,11 +141,14 @@
   function load(more) {
     var my = ++gen;
     if (more) st.examples.forEach(function (x) { st.seen.push(x.title); }); else { st.seen = []; show([]); }
-    say('예시를 가져오는 중이에요.');
-    return call({ action: 'examples', concept: st.concept, seen: st.seen.slice() }).then(function (r) {
+    say('스토리를 만드는 중이에요.');
+    var pg = progress('고른 개념에 맞는 스토리를 만드는 중이에요', '스토리를 만드는 중이에요');
+    pg.step({ code: 'draft', msg: '스토리 후보를 생성 서버에 요청하는 중이에요' });
+    return CC.genProgress.call('/api/mission-steps', { action: 'examples', concept: st.concept, typeDetail: typeDetail(), seen: st.seen.slice(),
+      difficulty: $('#gen-diff').value, stages: CC.onboard.spread(st.opts.students()) }, function (s) { if (my === gen) pg.step(s); }).then(function (r) {
       if (my !== gen) return;
-      show(r.examples || []); say('');
-    }).catch(function (e) { if (my === gen) fail(e); });
+      show(r.examples || []); pg.done(); say('');
+    }).catch(function (e) { if (my === gen) { pg.fail(); fail(e); } });
   }
 
   function boot() {
@@ -182,17 +204,22 @@
     var pg = prev && prog ? prog : progress('서버에 요청을 보내는 중이에요');
     if (prev) pg.step({ code: 'again', msg: '돌려 보다 걸린 점을 붙여 다시 요청하는 중이에요 (' + (RETRIES - left) + '차)' });
     busy(true);
-    boot();
     var body = { action: 'build', concept: st.concept, example: st.examples[st.pick],
-      wish: $('#sg-wish').value.trim(), problems: probs, lesson: $('#gen-lesson').value.trim() };
+      wish: $('#sg-wish').value.trim(), problems: probs, lesson: lessonText(), keyPoint: keyText(), typeDetail: typeDetail() };
     if (ticket) body.ticket = ticket;
     var l = level(); body.difficulty = l.difficulty; body.stages = l.stages;
     return CC.genProgress.call('/api/mission-steps', body, function (s) { if (my === bgen) pg.step(s); }).then(function (r) {
       /* 차감은 이미 일어났다 — 늦은 응답이라도 수는 반영한다. 다만 더 최근에 받은 수보다 큰 값으로 되돌리지는 않는다 */
       if (r && typeof r.left === 'number' && (st.left == null || r.left <= st.left)) quota(r.left);
       if (my !== bgen) return;
+      if (r && r.mock) {
+        busy(false); pg.done();
+        say(r.message);
+        return;
+      }
       var d = r && r.draft;
       if (!d || !Array.isArray(d.inputs) || !d.inputs.length || typeof d.solution !== 'string') throw new Error('초안을 받지 못했어요. 다시 만들어 주세요.');
+      boot();
       d.inputs.forEach(function (x) { x.v = oneLine(x.v); });
       pg.step({ code: 'run', msg: '모범 답안을 이 브라우저에서 자료마다 돌려 보는 중이에요' });
       return runAll(d).then(function (res) {
@@ -412,7 +439,7 @@
     var m = {
       id: 'ai-' + Date.now().toString(36), no: 'AI', type: 'sentence', kind: 'code', concept: d.concept,
       title: title, stage: title, situation: val('#sg-situation', d.situation), brief: val('#sg-brief', d.brief),
-      lesson: $('#gen-lesson').value.trim(), keyPoint: $('#gen-key').value.trim(),
+      lesson: lessonText(), keyPoint: keyText(),
       inputs: d.inputs.map(function (x, i) {
         var o = { id: x.id || ('d0' + (i + 1)), name: x.name, v: x.v };
         if (x.counter) { o.counter = true; o.axis = x.axis; }
@@ -436,24 +463,16 @@
   }
 
   function concept() {
-    var lesson = $('#gen-lesson').value.trim(), key = $('#gen-key').value.trim();
-    /* 1단계에서는 빠른 생성과 같은 자리(#gen-result)에 말한다. 빠른 생성 초안은 지우지 않는다 */
-    var res = $('#gen-result'), NO_LESSON = '수업 내용을 입력해주세요.';
-    if (!lesson) { res.textContent = NO_LESSON; return; }
-    if (res.textContent === NO_LESSON) res.textContent = '';
-    boot();
-    say('개념을 확인하는 중이에요.');
-    call({ action: 'concept', lesson: lesson, keyPoint: key }).then(function (r) {
-      if (r.concept === st.concept) { go(2); say(''); return; }   /* 같은 개념이면 뒤 단계(만든 문제 포함)는 그대로 */
-      var apply = function () {
-        st.concept = r.concept;
-        $('#sg-concept-pick').value = r.concept;
-        drop(1); go(2);
-        return load(false);
-      };
-      if (st.d) { say(''); return ask(apply); }
-      return apply();
-    }).catch(fail);
+    var lesson = lessonText(), key = keyText();
+    if (!st.concept || !lesson || !key) { say('대분류와 소분류를 골라 주세요.'); return; }
+    var changed = lesson !== st.lesson || key !== st.keyPoint;
+    var apply = function () {
+      if (changed) { st.lesson = lesson; st.keyPoint = key; drop(1); }
+      gen++; bgen++; st.concept = $('#sg-concept-pick').value;
+      go(2); load(false);
+    };
+    if (reached > 1 && st.d && changed) { ask(apply); return; }
+    apply();
   }
 
   CC.genflow = {
@@ -466,7 +485,13 @@
     reset: function () {
       gen++; bgen++; sgen++;
       st.concept = null; st.examples = []; st.seen = []; st.res = null;
-      busy(false); drop(1); $('#sg-concept-pick').selectedIndex = 0; $('#gp-confirm').hidden = true;
+      st.lesson = ''; st.keyPoint = '';
+      busy(false); drop(1); $('#sg-concept-pick').selectedIndex = 0;
+      $('#sg-type-major').value = 'dict';
+      $('#sg-type-major').dispatchEvent(new Event('change'));
+      $('#sg-type-minor').value = '';
+      $('#sg-type-minor').dispatchEvent(new Event('change'));
+      $('#gp-confirm').hidden = true;
       show([]); say(''); go(1);
     },
     spent: spent,
@@ -481,6 +506,23 @@
       CC.codemission.CONCEPTS.forEach(function (c) {
         var o = document.createElement('option'); o.value = c.id; o.textContent = c.label; sel.appendChild(o);
       });
+      var major = $('#sg-type-major'), minor = $('#sg-type-minor'), types = CC.codemission.TYPES;
+      types.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.label; major.appendChild(o); });
+      major.value = 'dict';
+      $('#gen-lesson-row').hidden = true; $('#gen-key-row').hidden = true;
+      major.addEventListener('change', function () {
+        var type = types.filter(function (t) { return t.id === major.value; })[0];
+        minor.textContent = '';
+        var first = document.createElement('option'); first.value = ''; first.textContent = '세부 유형 선택'; minor.appendChild(first);
+        minor.disabled = !type;
+        if (type) type.items.forEach(function (it, i) { var o = document.createElement('option'); o.value = String(i); o.textContent = it[0]; minor.appendChild(o); });
+        minor.value = '';
+        sel.value = ''; st.concept = null; paint();
+      });
+      minor.addEventListener('change', function () {
+        var type = types.filter(function (t) { return t.id === major.value; })[0], item = type && minor.value !== '' && type.items[+minor.value];
+        st.concept = item ? item[1] : null; sel.value = st.concept || ''; paint();
+      });
       $('#sg-concept').addEventListener('click', concept);
       $('#sg-more').addEventListener('click', function () { load(true); });
       $('#sg-build').addEventListener('click', function () { if (st.pick >= 0) make([], RETRIES); });
@@ -490,20 +532,25 @@
         else go2();
       });
       $('#sg-draft').addEventListener('input', paint);
-      $('#sg-next').addEventListener('click', function () { go(3); });
+      $('#sg-next').addEventListener('click', function () {
+        if (st.pick < 0) { say('스토리를 하나 선택해 주세요.'); return; }
+        go(3); say('');
+      });
       [].forEach.call(document.querySelectorAll('.gp-fix'), function (b) {
         b.addEventListener('click', function () { go(+b.closest('.gp-s').dataset.step); });
       });
-      var tabs = [$('#gt-step'), $('#gt-quick')];
-      tabs.forEach(function (t, i) {
-        t.addEventListener('click', function () { tab(i ? 'quick' : 'step'); });
-        t.addEventListener('keydown', function (e) {
-          var n = e.key === 'ArrowRight' || e.key === 'ArrowLeft' ? (i + 1) % 2 : e.key === 'Home' ? 0 : e.key === 'End' ? 1 : -1;
-          if (n < 0) return;
-          e.preventDefault(); tab(n ? 'quick' : 'step'); tabs[n].focus();
+      [].forEach.call(document.querySelectorAll('.gp-work-step'), function (b) {
+        b.addEventListener('click', function () {
+          var n = +b.dataset.workStep;
+          if (n <= reached) { go(n); return; }
+          if (n === 2) { concept(); return; }
+          if (n === 3 && st.pick >= 0) { go(3); say(''); return; }
+          if (n === 4 && st.d) { go(4); return; }
+          say(n === 2 ? '대분류와 소분류를 고른 뒤 생성을 눌러 주세요.' : n === 3 ? '스토리를 먼저 선택해 주세요.' : '미션 초안을 먼저 만들어 주세요.');
         });
       });
-      tab(CC.prefs && CC.prefs.get('genTab', 'step') === 'quick' ? 'quick' : 'step', true);
+      tab('step', true);
+      major.dispatchEvent(new Event('change'));
       paint();
     }
   };

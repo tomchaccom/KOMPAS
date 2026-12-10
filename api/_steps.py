@@ -118,11 +118,12 @@ def _example_problem(e):
         return '이유는 화살표 없이 30자 안'
 
 
-def examples(concept_id, level, seen, call_llm=mini_llm):
+def examples(concept_id, level, seen, call_llm=mini_llm, type_detail=''):
     if concept_id not in CONCEPTS:
         raise GenerateError('개념을 먼저 정해 주세요.', {'concept': [str(concept_id)[:40]]})
     seen = [str(s)[:20] for s in (seen or [])][:30]
-    user = (f'개념: {CONCEPTS[concept_id]}\n참고 예시(이런 느낌, 그대로 베끼지는 않는다): {SAMPLES[concept_id]}\n\n'
+    user = (f'개념: {CONCEPTS[concept_id]}' + (f'\n세부 문제 유형: {str(type_detail)[:80]}' if type_detail else '') +
+            f'\n참고 예시(이런 느낌, 그대로 베끼지는 않는다): {SAMPLES[concept_id]}\n\n'
             '예시 4~5개를 만드세요.' + level_note(level))
     if seen:
         user += '\n\n이미 보인 예시 — 제목도 소재도 겹치지 않게: ' + ', '.join(seen)
@@ -358,13 +359,14 @@ def _clip(v, n):
     return str(v or '').strip()[:n]
 
 
-def build(concept_id, example, wish, level, problems, call_llm=pickle_llm, t0=None):
+def build(concept_id, example, wish, level, problems, call_llm=pickle_llm, t0=None, type_detail=''):
     if concept_id not in CONCEPTS:
         raise GenerateError('개념을 먼저 정해 주세요.', {'concept': [str(concept_id)[:40]]})
     t0 = t0 or time.monotonic()
     left = lambda: DEADLINE - (time.monotonic() - t0)  # noqa: E731
     ex = example if isinstance(example, dict) else {}
-    user = (f'개념: {CONCEPTS[concept_id]} ({concept_id}) — {NEED[concept_id]}\n'
+    user = (f'개념: {CONCEPTS[concept_id]} ({concept_id}) — {NEED[concept_id]}\n' +
+            (f'교사가 고른 세부 문제 유형: {str(type_detail)[:80]}\n' if type_detail else '') +
             f"고른 예시: {_clip(ex.get('title'), 30)} — {_clip(ex.get('situation'), 80)} (→ {_clip(ex.get('why'), 60)})\n\n"
             '이 예시로 문제 하나를 만드세요.' + level_note(level))
     probs = [_clip(p, 200) for p in (problems or []) if str(p or '').strip()][:6]

@@ -43,13 +43,13 @@ def _run(body, llm, t0):
         return 200, _steps.concept(lesson, key, **kw)
     if a == 'examples':
         seen = body.get('seen') if isinstance(body.get('seen'), list) else []
-        return 200, _steps.examples(body.get('concept'), level_of(body), seen, **kw)
+        return 200, _steps.examples(body.get('concept'), level_of(body), seen, type_detail=_s(body.get('typeDetail'), 80), **kw)
     if a == 'build':
         if not isinstance(body.get('example'), dict):
             return BAD
         problems = body.get('problems') if isinstance(body.get('problems'), list) else []
         return 200, _steps.build(body.get('concept'), body['example'], _s(body.get('wish'), 200),
-                                 level_of(body), problems, t0=t0, **kw)
+                                 level_of(body), problems, t0=t0, type_detail=_s(body.get('typeDetail'), 80), **kw)
     if a == 'solve':
         inputs = body.get('inputs') if isinstance(body.get('inputs'), list) else []
         return 200, _steps.solve(_s(body.get('situation'), 200), _s(body.get('brief'), 200), inputs, **kw)
