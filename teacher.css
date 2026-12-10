@@ -634,3 +634,50 @@ body { font-size: 17px; }
 @media (max-width: 600px) { .gen-prog { padding: 14px; } .gen-prog-g { min-width: 0; padding: 6px 8px; } .gen-prog-gl { font-size: 14px; } }
 .list-h { font-size: 16px; font-weight: 700; margin: 20px 0 10px; }
 @media (max-width: 600px) { .seg { display: flex; } #dtab-missions .panel .seg-b { flex: 1; padding: 0 8px; } .gp-sum { flex-wrap: wrap; } }
+
+/* 미션 만들기 — 기존 테마 색상을 사용하는 가로 흐름 */
+#dtab-missions.active { display: block; }
+#dtab-missions .gp-workflow { display: flex; align-items: center; width: min(100%, 1040px); margin: 20px 0 22px; }
+#dtab-missions .gp-work-step { display: flex; align-items: center; gap: 9px; flex: 0 1 auto; min-width: 0; padding: 7px 9px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink-2); text-align: left; cursor: pointer; }
+#dtab-missions .gp-work-no { display: grid; place-items: center; width: 32px; height: 32px; flex: 0 0 32px; border: 1px solid var(--line-strong); border-radius: 50%; color: var(--ink-2); font-size: 14px; font-weight: 800; }
+#dtab-missions .gp-work-copy { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
+#dtab-missions .gp-work-copy b { font-size: 13px; }
+#dtab-missions .gp-work-copy small { font-size: 11px; color: var(--ink-2); }
+#dtab-missions .gp-work-step.active { border-color: var(--folder); color: var(--ink); }
+#dtab-missions .gp-work-step.active .gp-work-no { border-color: var(--folder); background: var(--folder); color: var(--on-folder); }
+#dtab-missions .gp-work-step.completed { color: var(--ink); }
+#dtab-missions .gp-work-step.completed .gp-work-no { border-color: var(--ink-2); color: var(--ink); }
+#dtab-missions .gp-work-step:focus-visible { outline: 2px solid var(--folder); outline-offset: 2px; }
+#dtab-missions .gp-work-line { height: 1px; flex: 1 1 24px; min-width: 12px; margin: 0 3px; background: var(--line-strong); }
+#dtab-missions .gp-work-line.completed { background: var(--folder); }
+#dtab-missions .gp-s { max-width: 680px; margin-top: 0; }
+#dtab-missions .gp-body { gap: 14px; padding: 18px; border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+#dtab-missions .gp-body h3 { margin: 0; font-size: 20px; }
+#dtab-missions #sg-type-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#dtab-missions #sg-type-fields .sg-lb { display: flex; flex-direction: column; gap: 6px; margin: 0; color: var(--ink-2); }
+#dtab-missions select.sg-in, #dtab-missions .gp-sel { width: 100%; min-width: 0; min-height: 40px; padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 14px; }
+#dtab-missions #sg-type-major { border-color: var(--folder); box-shadow: 0 0 0 1px var(--folder); }
+#dtab-missions .gp-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; }
+#dtab-missions #gen-spread { grid-column: 1; color: var(--ink-2); font-size: 13px; }
+#dtab-missions #gen-diff { grid-column: 2; width: auto; }
+#dtab-missions .gp-act { margin-top: 2px; }
+#dtab-missions .gp-act .btn.primary, #dtab-missions #sg-build.btn.primary { min-height: 42px; padding: 0 22px; border-radius: 9px; font-weight: 800; }
+#dtab-missions .list-h { margin: 28px 0 12px; color: var(--ink); font-size: 20px; }
+#dtab-missions .mission-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+#dtab-missions .mission-card:hover { transform: none; }
+#dtab-missions .mission-card .btn.o { min-height: 32px !important; padding: 4px 10px !important; border-width: 1px; border-radius: 7px; font-size: 12px !important; }
+#dtab-missions #gp-quick { max-width: 680px; }
+@media (max-width: 760px) {
+  #dtab-missions .gp-workflow { align-items: flex-start; }
+  #dtab-missions .gp-work-step { flex-direction: column; align-items: center; gap: 5px; padding: 4px 2px; text-align: center; }
+  #dtab-missions .gp-work-copy { white-space: normal; }
+  #dtab-missions .gp-work-copy b { font-size: 11px; }
+  #dtab-missions .gp-work-copy small { display: none; }
+  #dtab-missions .gp-work-line { margin-top: 16px; }
+  #dtab-missions .mission-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 460px) {
+  #dtab-missions #sg-type-fields { grid-template-columns: 1fr; }
+  #dtab-missions .gp-body { padding: 14px; }
+  #dtab-missions .gp-work-copy b { font-size: 10px; }
+}

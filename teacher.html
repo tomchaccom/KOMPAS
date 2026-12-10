@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="sentence.css">
-<link rel="stylesheet" href="teacher.css">
+<link rel="stylesheet" href="teacher.css?v=mission-workflow-2">
 <!-- 고른 밝기를 그리기 전에 — js/ui/theme.js -->
 <script src="js/data/prefs.js"></script>
 <script src="js/ui/theme.js"></script>
@@ -124,25 +124,28 @@
     <div class="dtab" id="dtab-missions">
       <section class="panel">
         <div class="hd"><div><h2>미션 만들기</h2><p class="lead">수업 내용으로 학생에게 줄 미션을 만들어요.</p></div></div>
-        <div class="seg" role="tablist" aria-label="미션 만드는 방법">
-          <button type="button" role="tab" id="gt-step" class="seg-b" aria-controls="gp-step" aria-selected="true">단계별로 만들기</button>
-          <button type="button" role="tab" id="gt-quick" class="seg-b" aria-controls="gp-quick" aria-selected="false" tabindex="-1">한 번에 만들기</button>
-        </div>
-
-        <div id="gp-step" role="tabpanel" aria-labelledby="gt-step">
-          <div class="gp-prog"><span id="gp-count" role="status">1 / 4 수업 내용</span><div class="gp-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+        <div id="gp-step">
+          <nav class="gp-workflow" aria-label="미션 만들기 단계">
+            <button type="button" class="gp-work-step active" data-work-step="1" aria-current="step"><span class="gp-work-no">1</span><span class="gp-work-copy"><b>문제 분류 선택</b><small>대분류·소분류</small></span></button>
+            <i class="gp-work-line" aria-hidden="true"></i>
+            <button type="button" class="gp-work-step pending" data-work-step="2"><span class="gp-work-no">2</span><span class="gp-work-copy"><b>스토리 생성</b><small>스토리 지문 제작</small></span></button>
+            <i class="gp-work-line" aria-hidden="true"></i>
+            <button type="button" class="gp-work-step pending" data-work-step="3"><span class="gp-work-no">3</span><span class="gp-work-copy"><b>미션 조건 설정</b><small>난이도 및 조건</small></span></button>
+            <i class="gp-work-line" aria-hidden="true"></i>
+            <button type="button" class="gp-work-step pending" data-work-step="4"><span class="gp-work-no">4</span><span class="gp-work-copy"><b>미션 배포</b><small>학생 전송</small></span></button>
+          </nav>
 
           <section class="gp-s" data-step="1">
-            <div class="gp-sum" hidden><span class="gp-t">수업 내용</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
+            <div class="gp-sum" hidden><span class="gp-t">개념 선택</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
             <div class="gp-body">
-              <h3>오늘 수업에서 무엇을 배웠나요?</h3>
-              <p class="lead">수업 내용과 핵심을 적어 주세요. 개념은 다음 단계에서 같이 확인해요.</p>
+              <h3>생성하고 싶은 문제의 유형을 선택해주세요</h3>
+              <p class="lead">대분류와 소분류를 고른 뒤 생성해요.</p>
               <div id="gen-fields" class="gp-fields">
-                <div>
+                <div id="gen-lesson-row">
                   <label class="gp-lb" for="gen-lesson">수업 내용</label>
                   <textarea id="gen-lesson" class="gp-ta" rows="2" placeholder="예: 파이썬 리스트와 for 반복문"></textarea>
                 </div>
-                <div>
+                <div id="gen-key-row">
                   <label class="gp-lb" for="gen-key">핵심은?</label>
                   <textarea id="gen-key" class="gp-ta" rows="2" placeholder="예: 중복 데이터를 구분하는 법"></textarea>
                 </div>
@@ -151,29 +154,31 @@
                   <option value="easy">쉬움</option><option value="medium" selected>보통</option><option value="hard">어려움</option>
                 </select>
               </div>
-              <div class="gp-act"><button id="sg-concept" class="btn primary" data-tour="concept" type="button">다음: 개념 확인하기</button></div>
-              <p class="gp-quota"><span class="gp-q">여기까지는 횟수를 쓰지 않아요</span> · <span class="gen-left" role="status"></span></p>
+              <div id="sg-type-fields">
+                <label class="sg-lb" for="sg-type-major">문제 대분류 <select id="sg-type-major" class="sg-in"><option value="">선택</option></select></label>
+                <label class="sg-lb" for="sg-type-minor">문제 소분류 <select id="sg-type-minor" class="sg-in" disabled><option value="">세부 유형 선택</option></select></label>
+              </div>
+              <div class="gp-act"><button id="sg-concept" class="btn primary" data-tour="concept" type="button">생성</button></div>
             </div>
           </section>
 
           <section class="gp-s" data-step="2" hidden>
-            <div class="gp-sum" hidden><span class="gp-t">개념 확인</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
+            <div class="gp-sum" hidden><span class="gp-t">스토리</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
             <div class="gp-body">
-              <h3>어떤 개념으로 만들까요?</h3>
-              <p class="lead">수업 내용에서 찾은 개념이에요. 다르면 바꿔 주세요.</p>
-              <label class="sg-lb">개념 <select id="sg-concept-pick" class="sg-in"></select></label>
-              <div class="gp-act"><button id="sg-next" class="btn primary" type="button">다음: 이야기 고르기</button></div>
-              <p class="gp-quota"><span class="gp-q">여기까지는 횟수를 쓰지 않아요</span> · <span class="gen-left" role="status"></span></p>
+              <h3>어떤 이야기로 풀어 볼까요?</h3>
+              <p class="lead">고른 개념에 맞는 스토리예요. 마음에 드는 것을 선택해 주세요.</p>
+              <div id="sg-examples"></div>
+              <button id="sg-more" class="btn" type="button">다른 스토리 더 보기</button>
+              <select id="sg-concept-pick" class="sg-in" hidden aria-hidden="true" tabindex="-1"></select>
+              <div class="gp-act"><button id="sg-next" class="btn primary" type="button" disabled>다음: 문제 만들기</button></div>
             </div>
           </section>
 
           <section class="gp-s" data-step="3" hidden>
-            <div class="gp-sum" hidden><span class="gp-t">이야기 고르기</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
+            <div class="gp-sum" hidden><span class="gp-t">문제 만들기</span><span class="gp-v"></span><button type="button" class="gp-fix btn o">고치기</button></div>
             <div class="gp-body">
-              <h3>어떤 이야기로 풀어 볼까요?</h3>
-              <p class="lead">마음에 드는 이야기를 하나 골라 주세요.</p>
-              <div id="sg-examples"></div>
-              <button id="sg-more" class="btn" type="button">다른 예시 더 보기</button>
+              <h3>문제 만들기</h3>
+              <p class="lead">선택한 스토리로 문제 초안을 만들어요.</p>
               <label class="sg-lb">이렇게 바꿔 줬으면 (선택) <textarea id="sg-wish" class="sg-in" rows="2" maxlength="200"></textarea></label>
               <div class="sg-row"><button id="sg-build" class="btn primary" type="button" disabled>문제 만들기</button></div>
               <p class="gp-quota"><span class="gp-q">문제 만들기를 누르면 1개를 써요</span> · <span class="gen-left" role="status"></span></p>
@@ -186,7 +191,6 @@
               <h3>이 문제를 학생에게 낼까요?</h3>
               <p class="lead">고칠 곳을 고친 뒤 확정해 주세요.</p>
               <div id="sg-draft"></div>
-              <p class="gp-quota"><span class="gp-q">여기까지는 횟수를 쓰지 않아요</span> · <span class="gen-left" role="status"></span></p>
             </div>
           </section>
           <div id="gp-confirm" class="gp-confirm" role="alertdialog" aria-label="확인" hidden><p>만든 문제가 사라져요. 계속할까요?</p><button type="button" id="gp-yes" class="btn primary">계속</button><button type="button" id="gp-no" class="btn o">취소</button></div>
@@ -194,11 +198,11 @@
           <div id="sg-prog"></div>
         </div>
 
-        <div id="gp-quick" role="tabpanel" aria-labelledby="gt-quick" hidden>
-          <h3>한 번에 만들까요?</h3>
-          <p class="lead">수업 내용과 핵심만 넣으면 초안을 한 번에 만들어요. 확정 전에 고칠 수 있어요.</p>
+        <div id="gp-quick" role="group" aria-label="미션 초안 재생성" hidden>
+          <h3>미션 초안 다시 만들기</h3>
+          <p class="lead">수업 내용과 핵심을 고쳐 새 초안을 만들어요.</p>
           <div id="gp-quick-slot"></div>
-          <div class="gp-act"><button id="gen-btn" class="btn primary" data-tour="quick" type="button">빠른 생성</button></div>
+          <div class="gp-act"><button id="gen-btn" class="btn primary" type="button">초안 다시 생성</button></div>
           <p class="gp-quota"><span class="gp-q">만들기를 누르면 1개를 써요</span> · <span class="gen-left" role="status"></span></p>
         </div>
         <div id="gen-result" class="gp-result"></div>
@@ -285,7 +289,7 @@ window.CC_SUPABASE = {
 <script src="js/ui/classroom.js"></script>
 <script src="js/ui/genprogress.js"></script>
 <script>CC.theme.bind(document.getElementById('theme-toggle'));</script>
-<script src="js/ui/genflow.js"></script>
+<script src="js/ui/genflow.js?v=mission-workflow-3"></script>
 <script src="js/ui/tour.js"></script>
 <script src="js/ui/teacher.js"></script>
 <script>
@@ -329,8 +333,7 @@ window.CC_SUPABASE = {
     { key: 'moments', title: '알림', text: '칭찬할 때나 살펴볼 일이 생기면 여기에 쌓여요. 무슨 말을 할지는 선생님이 정해요.' },
     { key: 'tutor-csv', title: '튜터 기록 내려받기', text: '학생들이 파이썬 튜터에게 물은 질문과 답을 CSV 파일로 받아요.' },
     { key: 'make', title: '미션 만들기', text: '오늘 수업 내용으로 학생에게 줄 미션을 만들어요. 누르면 미션 탭이 열려요.' },
-    { key: 'quick', title: '빠른 생성', text: '수업 내용과 핵심만 넣으면 미션 초안을 한 번에 만들어요. 확정 전에 고칠 수 있어요.', before: function () { tab('dtab-missions'); CC.genflow.tab('quick', true); } },
-    { key: 'concept', title: '개념 확인', text: '단계별로 만들어요. 개념을 확인하고, 이야기를 고른 뒤, 문제로 만들어요.', before: function () { tab('dtab-missions'); CC.genflow.tab('step', true); CC.genflow.step(1); } },
+    { key: 'concept', title: '개념 선택', text: '대분류와 소분류를 고르고 스토리를 생성한 뒤, 문제로 만들어요.', before: function () { tab('dtab-missions'); CC.genflow.tab('step', true); CC.genflow.step(1); } },
     { key: 'invite', title: '학생 추가', text: '학생 계정(아이디·비밀번호)을 만들어요. 서버에 연결돼 있을 때 쓸 수 있어요.' }
   ];
   var TOUR_END = [{ key: 'replay', title: '사용법 보기', text: '이 안내는 여기서 언제든 다시 볼 수 있어요.' }];
@@ -815,7 +818,11 @@ window.CC_SUPABASE = {
       : CC.sse.post('/api/generate-mission', {}, req, prog.step))
     .then(function (m) {
       prog.done();
-      btn.disabled = !!CC.genflow.state.spent; btn.textContent = '빠른 생성'; btn.removeAttribute('aria-busy');   /* 그사이 만들기가 한도를 다 썼으면 꺼진 채로 */
+      btn.disabled = !!CC.genflow.state.spent; btn.textContent = '초안 다시 생성'; btn.removeAttribute('aria-busy');
+      if (m && m.mock) {
+        result.appendChild(el('p', null, m.message));
+        return;
+      }
       CC.genflow.quota(m.left); delete m.left;   /* 남은 수는 화면에만 — 미션에 섞여 저장되지 않게 */
 
       /* ── 초안 편집 폼 ── */
@@ -965,12 +972,12 @@ window.CC_SUPABASE = {
       var kept = prog.fail();
       result.innerHTML = '<span style="color:var(--coral)">' + esc(err.message || '생성 실패') + '</span>';
       if (kept) result.appendChild(prog.el);   /* 서버가 단계를 보냈으면 어디서 멈췄는지 남긴다 */
-      btn.disabled = !!CC.genflow.state.spent; btn.textContent = '빠른 생성'; btn.removeAttribute('aria-busy');   /* 그사이 만들기가 한도를 다 썼으면 꺼진 채로 */
+      btn.disabled = !!CC.genflow.state.spent; btn.textContent = '초안 다시 생성'; btn.removeAttribute('aria-busy');
       CC.genflow.spent(err);
     });
   });
   /* 단계별 생성은 늘 새 미션이다 — '수정' 으로 걸어 둔 editingMissionId 가 남으면 나중의 빠른 생성이 그 미션을 덮어쓴다 */
-  function notEditing() { editingMissionId = null; $('#gen-btn').textContent = '빠른 생성'; }
+  function notEditing() { editingMissionId = null; $('#gen-btn').textContent = '초안 다시 생성'; }
   $('#sg-concept').addEventListener('click', notEditing);
   CC.genflow.init({ room: function () { return selectedRoom; }, students: function () { return CC.classroom.students; },
     saved: function () { notEditing(); loadMissions(); } });

@@ -9,14 +9,27 @@
   'use strict';
 
   var CONCEPTS = [
-    { id: 'split', label: '문자열 나누기', needs: ['call:split'] },
-    { id: 'index', label: '리스트·인덱스', needs: ['Subscript'] },
-    { id: 'if', label: '조건문 if', needs: ['If', 'IfExp'] },
+    { id: 'split', label: '문자열 나누기', needs: ['call:split', 'call:find', 'call:replace', 'call:format', 'JoinedStr'] },
+    { id: 'index', label: '리스트·인덱스', needs: ['Subscript', 'call:append', 'call:insert', 'call:pop', 'call:remove', 'call:extend', 'call:sort', 'call:reverse'] },
+    { id: 'if', label: '조건문 if', needs: ['If', 'IfExp', 'Compare', 'BoolOp'] },
     { id: 'for', label: '반복문 for', needs: ['For', 'ListComp', 'SetComp', 'DictComp', 'GeneratorExp'] },
     { id: 'while', label: '반복문 while', needs: ['While'] },
-    { id: 'dict', label: '딕셔너리', needs: ['Dict', 'DictComp', 'call:dict'] },
+    { id: 'dict', label: '딕셔너리', needs: ['Dict', 'DictComp', 'call:dict', 'call:keys', 'call:values', 'call:items', 'call:get', 'call:update', 'call:pop', 'Subscript'] },
     { id: 'set', label: '집합', needs: ['Set', 'SetComp', 'call:set'] },
     { id: 'func', label: '함수', needs: ['FunctionDef', 'Lambda'] }
+  ];
+
+  /* 교사가 고르는 파이썬 문제 유형. 생성·검증 엔진의 기존 개념 ID와 연결한다. */
+  var TYPES = [
+    { id: 'string', label: '문자열', items: [['나누기', 'split'], ['인덱스·자르기', 'index'], ['찾기·바꾸기', 'split'], ['형식화', 'split']] },
+    { id: 'list', label: '리스트', items: [['조회·인덱스', 'index'], ['삽입·삭제', 'index'], ['추가·수정', 'index'], ['정렬·뒤집기', 'for'], ['순회', 'for']] },
+    { id: 'tuple', label: '튜플', items: [['조회·인덱스', 'index'], ['언패킹', 'index']] },
+    { id: 'dict', label: '딕셔너리', items: [['조회·수정', 'dict'], ['추가·삭제', 'dict'], ['키·값 순회', 'for'], ['키 확인', 'if']] },
+    { id: 'set', label: '집합', items: [['중복 제거', 'set'], ['집합 연산', 'set'], ['포함 확인', 'set'], ['추가·삭제', 'set']] },
+    { id: 'condition', label: '조건문', items: [['if·else', 'if'], ['다중 조건', 'if'], ['중첩 조건', 'if']] },
+    { id: 'loop', label: '반복문', items: [['for', 'for'], ['while', 'while'], ['중첩 반복', 'for'], ['누적·세기', 'for']] },
+    { id: 'function', label: '함수', items: [['정의·호출', 'func'], ['매개변수', 'func'], ['반환값', 'func']] },
+    { id: 'basic', label: '기초 문법', items: [['변수·자료형', 'if'], ['입력·출력', 'split'], ['연산자', 'if']] }
   ];
 
   function concept(id) {
@@ -100,7 +113,7 @@
   }
 
   CC.codemission = {
-    CONCEPTS: CONCEPTS, concept: concept, uses: uses, USES_PY: USES_PY, usesCode: usesCode, sig: sig,
+    CONCEPTS: CONCEPTS, TYPES: TYPES, concept: concept, uses: uses, USES_PY: USES_PY, usesCode: usesCode, sig: sig,
     DATA_RE: DATA_RE, dataLine: dataLine, solcheck: solcheck, hardcodeOption: hardcodeOption
   };
 })(window.CC = window.CC || {});
