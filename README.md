@@ -142,6 +142,32 @@ python3 -m http.server 8123
 로그인 · 교실 · 학생 계정 · AI(미션 생성 · 튜터 · 나침반)는 Vercel 함수 + Supabase 를 붙였을 때 동작합니다 — [docs/server.md](docs/server.md).
 서버는 기록의 조건이 아니라 사본입니다. 와이파이가 끊겨도 학생이 누른 것은 사라지지 않습니다.
 
+### AI 모델 연결
+
+공통 호출 인터페이스는 `api/_llm.py`의 `call(messages, schema, timeout, model=None)`입니다.
+`LLM_PROVIDER`의 기본값은 기존 게이트웨이인 `pickle`이며, `openai`로 설정하면 OpenAI 공식 API를 직접 호출합니다.
+
+OpenAI 직접 연결은 로컬 `.env.local` 또는 배포 환경변수에 아래처럼 설정합니다.
+
+```dotenv
+LLM_PROVIDER=openai
+OPENAI_API_KEY=발급받은_키
+LLM_MODEL=gpt-5.4
+LLM_MODEL_LIGHT=gpt-5.4-mini
+```
+
+`LLM_MODEL`은 문제 생성, `LLM_MODEL_LIGHT`는 소재 제안·별도 풀이에 사용합니다.
+게이트웨이를 쓸 때는 `LLM_PROVIDER=pickle`과 `PICKLE_API_KEY`를 설정합니다.
+서버는 배포 환경변수를 사용하며 `.env.local`을 자동으로 읽지 않습니다.
+
+```bash
+python3 tools/check_llm.py                # 설정만 확인, 키 값은 출력하지 않음
+python3 tools/check_llm.py --live         # 기본 모델에 실제 JSON 요청
+python3 tools/check_llm.py --live --light # 경량 모델에 실제 JSON 요청
+```
+
+로컬 생성 평가 도구는 `--key-file .env.local`로 같은 설정을 사용할 수 있습니다.
+
 | 주소 | 화면 |
 |---|---|
 | `/auth.html` | 로그인 · 강사 가입 |

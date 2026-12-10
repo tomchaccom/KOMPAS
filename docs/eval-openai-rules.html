@@ -1,0 +1,1979 @@
+<!doctype html><meta charset="utf-8"><title>OpenAI 생성 룰 추가 검증</title>
+<style>body{font:16px/1.7 system-ui;max-width:1100px;margin:40px auto;padding:0 24px}table{width:100%;border-collapse:collapse}
+td,th{border:1px solid #ccc;text-align:left;padding:8px}article{border-top:1px solid #ccc;margin-top:24px;padding-top:16px}
+pre{white-space:pre-wrap;background:#f5f5f5;padding:12px}</style>
+<h1>OpenAI 생성 룰 추가 검증</h1>
+<p>문제 생성 gpt-5.4 · 소재 및 별도 풀이 gpt-5.4-mini · OpenAI 공식 API 직접 호출.</p>
+<table><tr><th>구분</th><th>유형별 표본</th><th>생성 성공</th><th>실행 검사 통과</th><th>검사 통과·별도 풀이 일치</th></tr>
+<tr><td>보완 전 기존 룰</td><td>96개</td><td>92</td><td>81</td><td>68</td></tr>
+<tr><td>보완 후 새 문제</td><td>32개</td><td>29</td><td>29</td><td>29</td></tr>
+</table>
+<p>보완 후에는 유형별 1개씩 새로 요청했습니다. 이후 새 룰에 걸린 유형의 재생성 4회도 이력에 보존했습니다. 전후 문제와 표본 수가 다르며, 경계값 검사 수정과 재시도도 포함하므로 합격률 차이를 순수한 룰 효과로 해석할 수 없습니다.</p>
+<p>자동 검사와 별도 풀이 일치는 이야기의 자연스러움이나 모든 의미적 오류가 해결됐다는 뜻은 아닙니다. 불일치 중에는 별도 풀이가 요청을 잘못 읽은 사례도 있어 일괄 차단하지 않았습니다.</p>
+<h2>추가·보완한 룰</h2><table><tr><th>규칙</th><th>검사 내용</th><th>보완 전 최종 초안에서 검출</th></tr>
+<tr><td>output.separator</td><td>수동 문자열 연결도 구분자를 명시</td><td>2</td></tr>
+<tr><td>output.set-order</td><td>집합에서 나온 이름의 출력 순서 명시</td><td>4</td></tr>
+<tr><td>input.unstated-item</td><td>코드에서 임의로 넣거나 빼는 항목 차단</td><td>1</td></tr>
+<tr><td>code.out-of-bounds</td><td>짧은 자료에서 무조건 범위를 벗어나는 조회·삭제 차단</td><td>1</td></tr>
+<tr><td>code.redundant-update</td><td>추가 직후 같은 값으로 덮는 무의미한 수정 차단</td><td>0</td></tr>
+<tr><td>output.duplicate-count</td><td>중복이 있을 때 항목 수와 종류 수 구별</td><td>1</td></tr>
+<tr><td>output.mapping-format</td><td>표 전체를 출력할 때 출력 모양 명시</td><td>2</td></tr>
+<tr><td>input.row-contract</td><td>첫 행과 나머지 행의 뜻이 다른 입력은 역할 명시</td><td>0</td></tr>
+<tr><td>counter.empty-axis</td><td>빈값 반례의 자료·실행 결과가 실제로 비어 있는지 확인</td><td>2</td></tr>
+</table>
+<p>0건인 룰도 이전 실제 생성 사례와 회귀 테스트로 확인했습니다. 구분자를 /로 직접 쓴 정상 요청을 허용하고, 경계값 자료의 답이 첫 자료와 같아도 앞의 다른 자료에서 반대 결과를 확인하면 허용하도록 기존 검사의 오탐을 줄였습니다. 경계값을 포함한 모든 자료의 답이 같은 경우는 계속 거절합니다.</p>
+<h2>32개 세부 유형별 결과</h2><table><tr><th>유형</th><th>보완 전 검사·풀이 일치</th><th>새 문제 결과</th><th>새 문제 제목 또는 거절 사유</th></tr>
+<tr><td>문자열 · 나누기</td><td>3/3</td><td>통과·일치</td><td>오늘 급식 반찬 수</td></tr>
+<tr><td>문자열 · 인덱스·자르기</td><td>3/3</td><td>통과·일치</td><td>좌석표 확인</td></tr>
+<tr><td>문자열 · 찾기·바꾸기</td><td>2/3</td><td>통과·일치</td><td>급식 메뉴판</td></tr>
+<tr><td>문자열 · 형식화</td><td>2/3</td><td>통과·일치</td><td>오늘 점심표</td></tr>
+<tr><td>리스트 · 조회·인덱스</td><td>3/3</td><td>통과·일치</td><td>급식 메뉴 확인</td></tr>
+<tr><td>리스트 · 삽입·삭제</td><td>1/3</td><td>통과·일치</td><td>급식 줄 순서</td></tr>
+<tr><td>리스트 · 추가·수정</td><td>1/3</td><td>통과·일치</td><td>버스 도착 순서</td></tr>
+<tr><td>리스트 · 정렬·뒤집기</td><td>2/3</td><td>통과·일치</td><td>간식 이름 거꾸로</td></tr>
+<tr><td>리스트 · 순회</td><td>3/3</td><td>통과·일치</td><td>급식 메뉴 확인</td></tr>
+<tr><td>튜플 · 조회·인덱스</td><td>3/3</td><td>통과·일치</td><td>버스 도착 순서</td></tr>
+<tr><td>튜플 · 언패킹</td><td>3/3</td><td>통과·일치</td><td>간식 가격표</td></tr>
+<tr><td>딕셔너리 · 조회·수정</td><td>1/3</td><td>제외 또는 확인 필요</td><td>{&quot;draft&quot;: [&quot;d01: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d02: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d03: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;]}</td></tr>
+<tr><td>딕셔너리 · 추가·삭제</td><td>0/3</td><td>통과·일치</td><td>도서 목록 정리</td></tr>
+<tr><td>딕셔너리 · 키·값 순회</td><td>3/3</td><td>통과·일치</td><td>매점 지출</td></tr>
+<tr><td>딕셔너리 · 키 확인</td><td>2/3</td><td>통과·일치</td><td>사물함 열쇠 확인</td></tr>
+<tr><td>집합 · 중복 제거</td><td>3/3</td><td>통과·일치</td><td>급식 메뉴 수</td></tr>
+<tr><td>집합 · 집합 연산</td><td>3/3</td><td>제외 또는 확인 필요</td><td>{&quot;draft&quot;: [&quot;success: 40자를 넘어요&quot;]}</td></tr>
+<tr><td>집합 · 포함 확인</td><td>3/3</td><td>통과·일치</td><td>급식 메뉴 확인</td></tr>
+<tr><td>집합 · 추가·삭제</td><td>0/3</td><td>제외 또는 확인 필요</td><td>{&quot;draft&quot;: [&quot;d01: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d02: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d03: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;[input.unstated-item] 코드가 입력 목록에 넣거나 빼는 고정 항목을 문제에 적어 주세요: 서준&quot;]}</td></tr>
+<tr><td>조건문 · if·else</td><td>1/3</td><td>통과·일치</td><td>우산 준비</td></tr>
+<tr><td>조건문 · 다중 조건</td><td>2/3</td><td>통과·일치</td><td>키 확인</td></tr>
+<tr><td>조건문 · 중첩 조건</td><td>3/3</td><td>통과·일치</td><td>버스 카드 확인</td></tr>
+<tr><td>반복문 · for</td><td>3/3</td><td>통과·일치</td><td>간식값 합계</td></tr>
+<tr><td>반복문 · while</td><td>3/3</td><td>통과·일치</td><td>용돈 모으기</td></tr>
+<tr><td>반복문 · 중첩 반복</td><td>1/3</td><td>통과·일치</td><td>학급 줄표</td></tr>
+<tr><td>반복문 · 누적·세기</td><td>3/3</td><td>통과·일치</td><td>과일값 합계</td></tr>
+<tr><td>함수 · 정의·호출</td><td>2/3</td><td>통과·일치</td><td>배달 총액</td></tr>
+<tr><td>함수 · 매개변수</td><td>2/3</td><td>통과·일치</td><td>택배 요금</td></tr>
+<tr><td>함수 · 반환값</td><td>3/3</td><td>통과·일치</td><td>배달비 계산</td></tr>
+<tr><td>기초 문법 · 변수·자료형</td><td>0/3</td><td>통과·일치</td><td>키 확인</td></tr>
+<tr><td>기초 문법 · 입력·출력</td><td>3/3</td><td>통과·일치</td><td>급식 메뉴 확인</td></tr>
+<tr><td>기초 문법 · 연산자</td><td>1/3</td><td>통과·일치</td><td>탑승 가능 여부</td></tr>
+</table><h2>보완 전 생성물에서 잡아낸 실제 사례</h2>
+<p>실행 당시 기존 검사를 통과했던 문제 12개에서 추가 누락을 검출했습니다. 범위 초과 등 이미 실행 검사에서 실패한 사례는 그보다 앞선 서버 검사에서 잡도록 옮겼습니다.</p>
+<article><h3>string-3-s1 · 문자열 · 찾기·바꾸기</h3><p>친구에게 보낼 문장에 잘못 적은 &#x27;내일&#x27;을 &#x27;오늘&#x27;로 고쳐 보내려고 해요.</p><p>문장에서 &#x27;내일&#x27;을 &#x27;오늘&#x27;로 바꾼 결과를 보여 주세요.</p><ul><li>[counter.empty-axis] 빈 자료나 빈 결과를 확인하는 반례인데 자료와 결과가 모두 비어 있지 않아요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;한 번 틀림&quot;,
+      &quot;v&quot;: &quot;&#x27;내일 도서관에서 만나자&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;가운데 틀림&quot;,
+      &quot;v&quot;: &quot;&#x27;숙제 끝나면 내일 사진 보내 줄게&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;바꿀 말 없음&quot;,
+      &quot;v&quot;: &quot;&#x27;오늘 체육 준비물 챙겨 와&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;text = data\nif text.find(&#x27;내일&#x27;) != -1:\n    result = text.replace(&#x27;내일&#x27;, &#x27;오늘&#x27;)\nelse:\n    result = text\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>list-2-s2 · 리스트 · 삽입·삭제</h3><p>오늘 시간표가 순서대로 적혀 있어요.</p><p>4교시 과목을 보여 주고, 쉬는 시간은 빼고 보여 주세요.</p><ul><li>[counter.empty-axis] 빈 자료나 빈 결과를 확인하는 반례인데 자료와 결과가 모두 비어 있지 않아요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;보통 시간표&quot;,
+      &quot;v&quot;: &quot;[&#x27;국어&#x27;, &#x27;수학&#x27;, &#x27;과학&#x27;, &#x27;미술&#x27;, &#x27;쉬는 시간&#x27;, &#x27;체육&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;쉬는 시간 앞&quot;,
+      &quot;v&quot;: &quot;[&#x27;영어&#x27;, &#x27;사회&#x27;, &#x27;음악&#x27;, &#x27;기술&#x27;, &#x27;쉬는 시간&#x27;, &#x27;도덕&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;쉬는 시간 없음&quot;,
+      &quot;v&quot;: &quot;[&#x27;한문&#x27;, &#x27;정보&#x27;, &#x27;체육&#x27;, &#x27;역사&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;subject = data[3]\nif &#x27;쉬는 시간&#x27; in data:\n    data.remove(&#x27;쉬는 시간&#x27;)\nprint([subject, data])&quot;
+}</pre></details></article>
+<article><h3>list-2-s3 · 리스트 · 삽입·삭제</h3><p>체육대회 좌석 순서가 목록으로 적혀 있어요. 2번 자리에 &#x27;민준&#x27;을 넣고, 4번 자리에 있는 이름은 빼서 마지막 좌석표를 알려 주세요.</p><p>정리한 뒤 좌석표를 그대로 보여 주세요.</p><ul><li>[code.out-of-bounds] 자료 중 무조건 실행되는 자리 조회·삭제가 범위를 벗어나는 경우가 있어요. 짧은 자료도 처리해 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;네 자리&quot;,
+      &quot;v&quot;: &quot;[&#x27;수아&#x27;, &#x27;지후&#x27;, &#x27;서준&#x27;, &#x27;하은&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;다섯 자리&quot;,
+      &quot;v&quot;: &quot;[&#x27;유나&#x27;, &#x27;도윤&#x27;, &#x27;시우&#x27;, &#x27;지아&#x27;, &#x27;예준&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;한 자리&quot;,
+      &quot;v&quot;: &quot;[&#x27;가온&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;count&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;data.insert(1, &#x27;민준&#x27;)\ndel data[3]\nprint(data)&quot;
+}</pre></details></article>
+<article><h3>list-3-s1 · 리스트 · 추가·수정</h3><p>급식실 칠판에 적힌 메뉴 목록이 있고, 마지막에 오늘 메뉴를 하나 더 적어요.</p><p>마지막에 적힌 오늘 메뉴를 목록 맨 끝에 더한 뒤 전체 목록을 보여 주세요.</p><ul><li>[input.unstated-item] 코드가 입력 자료를 바꿀 때 쓰는 고정 항목을 문제에 적어 주세요: 급식</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 두 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;김밥&#x27;, &#x27;우동&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 세 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;카레&#x27;, &#x27;샐러드&#x27;, &#x27;귤&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 목록&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;today = &#x27;급식&#x27;\nif data == []:\n    data.append(today)\nelse:\n    last = data[len(data) - 1]\n    data.append(today)\nprint(data)&quot;
+}</pre></details></article>
+<article><h3>list-4-s1 · 리스트 · 정렬·뒤집기</h3><p>오늘 급식 메뉴가 적힌 순서대로 적혀 있어요.</p><p>순서를 거꾸로 이어서 보여 주고, 메뉴가 없으면 없음이라고 보여 주세요.</p><ul><li>[output.separator] 여러 값을 이어 보여 줄 때의 구분자를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 세 가지&quot;,
+      &quot;v&quot;: &quot;[&#x27;밥&#x27;, &#x27;국&#x27;, &#x27;김치&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 두 가지&quot;,
+      &quot;v&quot;: &quot;[&#x27;우유&#x27;, &#x27;빵&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 메뉴&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data == []:\n    result = &#x27;없음&#x27;\nelse:\n    result = &#x27;&#x27;\n    first = True\n    for i in range(len(data) - 1, -1, -1):\n        if first:\n            result = data[i]\n            first = False\n        else:\n            result += &#x27;,&#x27; + data[i]\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>tuple-2-s3 · 튜플 · 언패킹</h3><p>영화 정보에 제목과 상영 시간이 적혀 있어요.</p><p>제목과 상영 시간을 한 줄로 이어 보여 주세요.</p><ul><li>[output.separator] 여러 값을 이어 보여 줄 때의 구분자를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;오전 상영&quot;,
+      &quot;v&quot;: &quot;[&#x27;하늘 여행&#x27;, &#x27;10:30&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;저녁 상영&quot;,
+      &quot;v&quot;: &quot;[&#x27;별빛 극장&#x27;, &#x27;19:00&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;짧은 제목&quot;,
+      &quot;v&quot;: &quot;[&#x27;봄&#x27;, &#x27;09:05&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;info = tuple(data[:])\ntitle, time = info\nresult = title + &#x27; &#x27; + time\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>dict-2-s1 · 딕셔너리 · 추가·삭제</h3><p>매점 간식 이름과 남은 개수가 적혀 있어요.</p><p>&#x27;김밥&#x27;을 3개로 넣고, &#x27;우유&#x27;는 지운 뒤 남아 있는 재고를 보여 주세요.</p><ul><li>[output.mapping-format] 표 전체를 출력하려면 이름과 값을 어떤 모양으로 보여 줄지 요청에 적어 주세요. 특정 항목의 값이나 개수를 물어도 돼요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;우유 있음&quot;,
+      &quot;v&quot;: &quot;[[&#x27;과자&#x27;, 5], [&#x27;우유&#x27;, 2], [&#x27;사탕&#x27;, 7]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;항목 더 많음&quot;,
+      &quot;v&quot;: &quot;[[&#x27;우유&#x27;, 1], [&#x27;젤리&#x27;, 4], [&#x27;빵&#x27;, 2], [&#x27;껌&#x27;, 6]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;김밥만 있음&quot;,
+      &quot;v&quot;: &quot;[[&#x27;김밥&#x27;, 1]]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;stock = dict(data)\nstock[&#x27;김밥&#x27;] = 3\nif &#x27;우유&#x27; in stock:\n    del stock[&#x27;우유&#x27;]\nprint(stock)&quot;
+}</pre></details></article>
+<article><h3>dict-2-s3 · 딕셔너리 · 추가·삭제</h3><p>상품 이름과 남은 수량이 적혀 있어요. 새 상품 &#x27;우유&#x27; 3개를 등록하고, 수량이 0인 상품은 재고표에서 지워요.</p><p>바뀐 재고표를 보여 주세요.</p><ul><li>[output.mapping-format] 표 전체를 출력하려면 이름과 값을 어떤 모양으로 보여 줄지 요청에 적어 주세요. 특정 항목의 값이나 개수를 물어도 돼요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;기본 재고&quot;,
+      &quot;v&quot;: &quot;[[&#x27;빵&#x27;, 5], [&#x27;사과&#x27;, 0], [&#x27;달걀&#x27;, 2]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;품절 둘&quot;,
+      &quot;v&quot;: &quot;[[&#x27;빵&#x27;, 0], [&#x27;주스&#x27;, 4], [&#x27;과자&#x27;, 0]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;우유만 남음&quot;,
+      &quot;v&quot;: &quot;[[&#x27;우유&#x27;, 0]]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;stock = dict(data)\nstock[&#x27;우유&#x27;] = 3\nremove_keys = []\nfor name in stock:\n    if stock[name] == 0:\n        remove_keys.append(name)\nfor name in remove_keys:\n    del stock[name]\nprint(stock)&quot;
+}</pre></details></article>
+<article><h3>set-2-s1 · 집합 · 집합 연산</h3><p>운동부와 과학부 신청 명단이 있어요.</p><p>두 동아리 모두 신청한 이름을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</p><ul><li>[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;겹치는 이름 둘&quot;,
+      &quot;v&quot;: &quot;{&#x27;운동부&#x27;:[&#x27;민준&#x27;,&#x27;서연&#x27;,&#x27;하준&#x27;],&#x27;과학부&#x27;:[&#x27;서연&#x27;,&#x27;지우&#x27;,&#x27;민준&#x27;]}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;겹치는 이름 하나&quot;,
+      &quot;v&quot;: &quot;{&#x27;운동부&#x27;:[&#x27;도윤&#x27;,&#x27;시아&#x27;],&#x27;과학부&#x27;:[&#x27;지호&#x27;,&#x27;도윤&#x27;,&#x27;유나&#x27;]}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;겹치는 이름 없음&quot;,
+      &quot;v&quot;: &quot;{&#x27;운동부&#x27;:[&#x27;가람&#x27;,&#x27;나봄&#x27;],&#x27;과학부&#x27;:[&#x27;다온&#x27;,&#x27;라온&#x27;]}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;a = set(data[&#x27;운동부&#x27;])\nb = set(data[&#x27;과학부&#x27;])\nsame = sorted(a &amp; b)\nif same:\n    result = &#x27;,&#x27;.join(same)\nelse:\n    result = &#x27;없음&#x27;\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>set-2-s3 · 집합 · 집합 연산</h3><p>읽은 책 목록과 반납할 책 목록이 적혀 있어요.</p><p>두 목록에 모두 있는 책 제목을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</p><ul><li>[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;겹치는 책 둘&quot;,
+      &quot;v&quot;: &quot;{&#x27;읽은 책&#x27;:[&#x27;수학&#x27;,&#x27;과학&#x27;,&#x27;역사&#x27;],&#x27;반납할 책&#x27;:[&#x27;과학&#x27;,&#x27;미술&#x27;,&#x27;역사&#x27;]}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;겹치는 책 하나&quot;,
+      &quot;v&quot;: &quot;{&#x27;읽은 책&#x27;:[&#x27;소설&#x27;,&#x27;음악&#x27;],&#x27;반납할 책&#x27;:[&#x27;음악&#x27;,&#x27;체육&#x27;]}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;겹치는 책 없음&quot;,
+      &quot;v&quot;: &quot;{&#x27;읽은 책&#x27;:[&#x27;영어&#x27;],&#x27;반납할 책&#x27;:[&#x27;수학&#x27;,&#x27;과학&#x27;]}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;common = set(data[&#x27;읽은 책&#x27;]) &amp; set(data[&#x27;반납할 책&#x27;])\nif common:\n    answer = &#x27;,&#x27;.join(sorted(common))\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;
+}</pre></details></article>
+<article><h3>set-4-s1 · 집합 · 추가·삭제</h3><p>도서관 반납 목록에 책 이름이 적혀 있고, 지금 돌려줄 책 이름이 함께 있어요.</p><p>반납 목록에 이 책까지 넣었을 때 책 이름들을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</p><ul><li>[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;같은 책 없음&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;:[&#x27;해와 달&#x27;,&#x27;과학 실험&#x27;], &#x27;책&#x27;:&#x27;세계 여행&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;세 권 반납&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;:[&#x27;수수께끼&#x27;,&#x27;곤충 관찰&#x27;,&#x27;옛이야기&#x27;], &#x27;책&#x27;:&#x27;바다 생물&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;이미 적힌 책&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;:[&#x27;별자리&#x27;,&#x27;식물 도감&#x27;], &#x27;책&#x27;:&#x27;별자리&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;books = set(data[&#x27;목록&#x27;])\nbooks.add(data[&#x27;책&#x27;])\nresult = sorted(books)\nif result:\n    answer = &#x27;,&#x27;.join(result)\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;
+}</pre></details></article>
+<article><h3>set-4-s2 · 집합 · 추가·삭제</h3><p>체육 참여자 목록이 있고, 늦게 온 친구 이름 하나를 더 적으려 해요.</p><p>늦게 온 친구까지 넣은 최종 참여자를 쉼표로 이어 보여 주고, 아무도 없으면 없음이라고 보여 주세요.</p><ul><li>[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;세 명과 한 명&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;민준&#x27;, &#x27;서연&#x27;, &#x27;하준&#x27;], &#x27;이름&#x27;: &#x27;지우&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;한 명과 한 명&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;유나&#x27;], &#x27;이름&#x27;: &#x27;도윤&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;이미 있는 이름&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;민준&#x27;, &#x27;서연&#x27;], &#x27;이름&#x27;: &#x27;민준&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;people = set(data[&#x27;목록&#x27;])\npeople.add(data[&#x27;이름&#x27;])\nif len(people) == 0:\n    answer = &#x27;없음&#x27;\nelse:\n    answer = &#x27;,&#x27;.join(sorted(people))\nprint(answer)&quot;
+}</pre></details></article>
+<article><h3>set-4-s3 · 집합 · 추가·삭제</h3><p>빌린 책 제목이 적힌 목록이 있고, 여기에 새 책 제목 하나를 대출 목록에 넣으려고 해요.</p><p>새 책 제목까지 반영한 뒤 남는 책 제목 수를 알려 주세요.</p><ul><li>[output.duplicate-count] 같은 항목이 반복되는 자료예요. 항목 수인지 종류 수인지 요청에서 구별해 주세요.</li></ul><details><summary>입력과 모범 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;다른 책 추가&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;수학&#x27;, &#x27;과학&#x27;, &#x27;사회&#x27;], &#x27;새책&#x27;: &#x27;국어&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;한 권 더 추가&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;모험&#x27;, &#x27;추리&#x27;], &#x27;새책&#x27;: &#x27;역사&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;같은 책 추가&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;로봇&#x27;, &#x27;우주&#x27;, &#x27;로봇&#x27;], &#x27;새책&#x27;: &#x27;우주&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;books = set(data[&#x27;목록&#x27;])\nbooks.add(data[&#x27;새책&#x27;])\nprint(len(books))&quot;
+}</pre></details></article>
+<h2>보완 후 생성된 전체 문제</h2>
+<article><h3>문자열 · 나누기</h3>
+<p>오늘 급식 메뉴가 콤마로 적혀 있어요.</p><p><b>적힌 메뉴가 모두 몇 개인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 네 개&quot;,
+      &quot;v&quot;: &quot;&#x27;밥,국,김치,계란말이&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 세 개&quot;,
+      &quot;v&quot;: &quot;&#x27;우동,단무지,요구르트&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;메뉴 한 개&quot;,
+      &quot;v&quot;: &quot;&#x27;카레라이스&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;4\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;3\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;1\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;,&#x27;)\ncount = 0\nfor _ in parts:\n    count += 1\nprint(count)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;items = data.split(&#x27;,&#x27;)\nprint(len(items))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;4\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;1\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>문자열 · 인덱스·자르기</h3>
+<p>교실 좌석표가 글자로 이어져 있어요.</p><p><b>좌석표 문자열에서 3번째부터 5번째까지를 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;기본 좌석표&quot;,
+      &quot;v&quot;: &quot;&#x27;A1B2C3D4&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;긴 좌석표&quot;,
+      &quot;v&quot;: &quot;&#x27;M7N8O9P0Q1&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;짧은 좌석표&quot;,
+      &quot;v&quot;: &quot;&#x27;Z9X&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;B2C\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;N8O\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;X\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;result = data[2:5]\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[2:5])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;B2C\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;N8O\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;X\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>문자열 · 찾기·바꾸기</h3>
+<p>급식 메뉴판이 쉼표로 이어져 있어요.</p><p><b>맨 앞 메뉴 이름을 알려 주고, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;세 메뉴&quot;,
+      &quot;v&quot;: &quot;&#x27;김밥,우동,떡볶이&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;두 메뉴&quot;,
+      &quot;v&quot;: &quot;&#x27;라면,만두&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;한 메뉴&quot;,
+      &quot;v&quot;: &quot;&#x27;카레&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;김밥\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;라면\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;카레\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;menu = data\npos = menu.find(&#x27;,&#x27;)\nif pos == -1:\n    if menu == &#x27;&#x27;:\n        answer = &#x27;없음&#x27;\n    else:\n        answer = menu\nelse:\n    answer = menu[:pos]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;items = data.split(&#x27;,&#x27;)\nif items and items[0]:\n    print(items[0])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;김밥\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;라면\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;카레\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>문자열 · 형식화</h3>
+<p>급식 메뉴 이름과 가격이 쉼표로 적혀 있어요.</p><p><b>오늘 점심을 메뉴: 가격원 모양으로 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;기본 점심&quot;,
+      &quot;v&quot;: &quot;&#x27;카레라이스,4500&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;다른 메뉴&quot;,
+      &quot;v&quot;: &quot;&#x27;잔치국수,3800&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;가격 0원&quot;,
+      &quot;v&quot;: &quot;&#x27;물,0&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;카레라이스: 4500원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;잔치국수: 3800원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;물: 0원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nmenu = parts[0]\nprice = parts[1]\nresult = f\&quot;{menu}: {price}원\&quot;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;menu, price = data.split(&#x27;,&#x27;)\nprint(f&#x27;{menu}: {price}원&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;카레라이스: 4500원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;잔치국수: 3800원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;물: 0원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>리스트 · 조회·인덱스</h3>
+<p>오늘 급식 메뉴가 순서대로 적혀 있어요.</p><p><b>세 번째 메뉴를 구하고, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 네 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;밥&#x27;, &#x27;미역국&#x27;, &#x27;불고기&#x27;, &#x27;김치&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 세 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;샐러드&#x27;, &#x27;스프&#x27;, &#x27;파스타&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;메뉴 두 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;주먹밥&#x27;, &#x27;우유&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;불고기\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;파스타\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;없음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if len(data) &gt;= 3:\n    answer = data[2]\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if len(data) &gt;= 3:\n    print(data[2])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;불고기\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;파스타\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>리스트 · 삽입·삭제</h3>
+<p>급식 줄 번호가 적혀 있어요. 새로 온 친구는 2번째 자리에 들어가고, 맨 끝 친구는 줄에서 빠져요.</p><p><b>바뀐 줄에서 3번째 번호를 보여 주고, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;번호 네 개&quot;,
+      &quot;v&quot;: &quot;[101, 103, 105, 107]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;번호 세 개&quot;,
+      &quot;v&quot;: &quot;[12, 14, 16]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;번호 한 개&quot;,
+      &quot;v&quot;: &quot;[8]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;103\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;14\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;없음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;줄 = data[:]\n줄.insert(1, 999)\n줄.pop()\nif len(줄) &gt;= 3:\n    답 = 줄[2]\nelse:\n    답 = &#x27;없음&#x27;\nprint(답)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;lst = data\nlst = lst[:]\nif len(lst) &gt;= 1:\n    lst.insert(1, &#x27;새친구&#x27;)\n    lst.pop()\nif len(lst) &gt;= 3:\n    print(lst[2])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;103\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;14\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>리스트 · 추가·수정</h3>
+<p>정류장에 도착한 버스 번호가 순서대로 적혀 있어요.</p><p><b>마지막에 도착한 버스 번호를 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;버스 세 대&quot;,
+      &quot;v&quot;: &quot;[&#x27;12번&#x27;,&#x27;5번&#x27;,&#x27;33번&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;버스 두 대&quot;,
+      &quot;v&quot;: &quot;[&#x27;701번&#x27;,&#x27;2번&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;버스 한 대&quot;,
+      &quot;v&quot;: &quot;[&#x27;16번&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;33번\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;2번\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;16번\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;answer = data[-1]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[-1])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;33번\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2번\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;16번\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>리스트 · 정렬·뒤집기</h3>
+<p>오늘 산 간식 이름이 순서대로 적혀 있어요.</p><p><b>간식 이름을 마지막부터 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;간식 세 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;쿠키&#x27;, &#x27;주스&#x27;, &#x27;젤리&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;간식 두 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;우유&#x27;, &#x27;빵&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 목록&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;젤리,주스,쿠키\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;빵,우유\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;없음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data == []:\n    result = &#x27;없음&#x27;\nelse:\n    result = &#x27;&#x27;\n    first = True\n    for i in range(len(data) - 1, -1, -1):\n        if first:\n            result = data[i]\n            first = False\n        else:\n            result += &#x27;,&#x27; + data[i]\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data:\n    print(&#x27;,&#x27;.join(data[::-1]))\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;젤리,주스,쿠키\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;빵,우유\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>리스트 · 순회</h3>
+<p>한 주 급식 메뉴가 순서대로 적힌 목록이 있어요.</p><p><b>메뉴가 모두 몇 개인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;닷새 메뉴&quot;,
+      &quot;v&quot;: &quot;[&#x27;카레라이스&#x27;, &#x27;미역국&#x27;, &#x27;김치볶음밥&#x27;, &#x27;우동&#x27;, &#x27;불고기&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;사흘 메뉴&quot;,
+      &quot;v&quot;: &quot;[&#x27;비빔밥&#x27;, &#x27;된장국&#x27;, &#x27;비빔밥&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;하루 메뉴&quot;,
+      &quot;v&quot;: &quot;[&#x27;샌드위치&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;5\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;3\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;1\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;count = 0\nfor menu in data:\n    count = count + 1\nprint(count)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(len(data))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;5\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;1\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>튜플 · 조회·인덱스</h3>
+<p>버스 도착 순서가 적혀 있어요.</p><p><b>마지막에 도착할 버스 번호를 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;세 대&quot;,
+      &quot;v&quot;: &quot;[241, 301, 12]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;두 대&quot;,
+      &quot;v&quot;: &quot;[55, 77]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;한 대&quot;,
+      &quot;v&quot;: &quot;[900]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;12\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;77\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;900\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;t = tuple(data)\nanswer = t[-1]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[-1])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;12\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;77\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;900\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>튜플 · 언패킹</h3>
+<p>간식 이름과 가격이 차례대로 들어 있는 자료가 있어요.</p><p><b>간식 이름과 가격을 붙여 &quot;이름 가격원&quot; 모양으로 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;사탕 700원&quot;,
+      &quot;v&quot;: &quot;[&#x27;사탕&#x27;, 700]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;우유 1200원&quot;,
+      &quot;v&quot;: &quot;[&#x27;우유&#x27;, 1200]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;쿠키 0원&quot;,
+      &quot;v&quot;: &quot;[&#x27;쿠키&#x27;, 0]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;사탕 700원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;우유 1200원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;쿠키 0원\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;info = tuple(data[:])\nname, price = info\nresult = str(name) + &#x27; &#x27; + str(price) + &#x27;원&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;name, price = data\nprint(f\&quot;{name} {price}원\&quot;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;사탕 700원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;우유 1200원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;쿠키 0원\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>딕셔너리 · 조회·수정</h3>
+<pre>{&quot;error&quot;: &quot;문제를 만들지 못했어요. 다시 만들어 주세요.&quot;, &quot;reasons&quot;: {&quot;draft&quot;: [&quot;d01: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d02: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d03: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;]}}</pre>
+</article>
+<article><h3>딕셔너리 · 추가·삭제</h3>
+<p>책 이름과 대출 여부가 적혀 있어요. 새 책 &#x27;과학실험&#x27;은 &#x27;가능&#x27;으로 넣고, &#x27;대출중&#x27;인 책을 뺀 뒤 남은 책 수를 알려 주세요.</p><p><b>정리하고 남은 책 수를 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;대출중 하나&quot;,
+      &quot;v&quot;: &quot;[[&#x27;국어사전&#x27;,&#x27;가능&#x27;],[&#x27;세계지도&#x27;,&#x27;대출중&#x27;],[&#x27;동화책&#x27;,&#x27;가능&#x27;]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;대출중 둘&quot;,
+      &quot;v&quot;: &quot;[[&#x27;수학책&#x27;,&#x27;대출중&#x27;],[&#x27;식물도감&#x27;,&#x27;가능&#x27;],[&#x27;역사책&#x27;,&#x27;대출중&#x27;]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;비어 있는 목록&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;2\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;1\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;books = dict(data)\nbooks[&#x27;과학실험&#x27;] = &#x27;가능&#x27;\nfor name in list(books):\n    if books[name] == &#x27;대출중&#x27;:\n        del books[name]\nprint(len(books))&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;books = data[:]\nbooks.append([&#x27;과학실험&#x27;, &#x27;가능&#x27;])\nbooks = [book for book in books if book[1] != &#x27;대출중&#x27;]\nprint(len(books))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;1\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>딕셔너리 · 키·값 순회</h3>
+<p>오늘 산 물건 이름과 가격이 함께 적혀 있어요.</p><p><b>산 물건값이 모두 얼마인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;간식 세 개&quot;,
+      &quot;v&quot;: &quot;[[&#x27;우유&#x27;, 1200], [&#x27;빵&#x27;, 1500], [&#x27;젤리&#x27;, 800]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;두 가지&quot;,
+      &quot;v&quot;: &quot;[[&#x27;물&#x27;, 1000], [&#x27;과자&#x27;, 1300]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 목록&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3500\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;2300\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;0\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;items = dict(data)\ntotal = 0\nfor name, price in items.items():\n    total += price\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nfor item in data:\n    total += item[1]\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2300\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>딕셔너리 · 키 확인</h3>
+<p>사물함 번호와 자물쇠 이름이 적혀 있어요.</p><p><b>찾는 사물함 번호가 있으면 열 수 있음, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;두 사물함&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [[&#x27;101&#x27;,&#x27;파랑&#x27;], [&#x27;102&#x27;,&#x27;초록&#x27;]], &#x27;번호&#x27;: &#x27;102&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;세 사물함&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [[&#x27;201&#x27;,&#x27;노랑&#x27;], [&#x27;202&#x27;,&#x27;빨강&#x27;], [&#x27;203&#x27;,&#x27;검정&#x27;]], &#x27;번호&#x27;: &#x27;201&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 목록&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [], &#x27;번호&#x27;: &#x27;101&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;열 수 있음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;열 수 있음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;없음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;d = dict(data[&#x27;목록&#x27;])\nif data[&#x27;번호&#x27;] in d:\n    answer = &#x27;열 수 있음&#x27;\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;result = &#x27;없음&#x27;\nfor item in data[&#x27;목록&#x27;]:\n    if item[0] == data[&#x27;번호&#x27;]:\n        result = &#x27;열 수 있음&#x27;\n        break\nprint(result)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;열 수 있음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;열 수 있음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>집합 · 중복 제거</h3>
+<p>반 친구들이 먹고 싶은 급식 메뉴를 적어 두었어요. 같은 메뉴는 한 번만 모아요.</p><p><b>메뉴가 모두 몇 가지인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 여러 개&quot;,
+      &quot;v&quot;: &quot;[&#x27;김밥&#x27;, &#x27;라면&#x27;, &#x27;김밥&#x27;, &#x27;우동&#x27;, &#x27;라면&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 두 종류&quot;,
+      &quot;v&quot;: &quot;[&#x27;돈가스&#x27;, &#x27;돈가스&#x27;, &#x27;떡볶이&#x27;, &#x27;떡볶이&#x27;, &#x27;돈가스&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;메뉴 없음&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;2\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;0\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;menus = set(data)\nanswer = len(menus)\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(len(set(data)))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>집합 · 집합 연산</h3>
+<pre>{&quot;error&quot;: &quot;문제를 만들지 못했어요. 다시 만들어 주세요.&quot;, &quot;reasons&quot;: {&quot;draft&quot;: [&quot;success: 40자를 넘어요&quot;]}}</pre>
+</article>
+<article><h3>집합 · 포함 확인</h3>
+<p>오늘 급식 메뉴 목록이 있고, 찾을 메뉴 이름도 함께 주어져요.</p><p><b>그 메뉴가 있으면 통과, 없으면 재도전이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;주메뉴 포함&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;밥&#x27;, &#x27;미역국&#x27;, &#x27;치킨&#x27;, &#x27;김치&#x27;], &#x27;이름&#x27;: &#x27;치킨&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;다른 메뉴 찾기&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;빵&#x27;, &#x27;우유&#x27;, &#x27;샐러드&#x27;], &#x27;이름&#x27;: &#x27;치킨&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;목록 하나&quot;,
+      &quot;v&quot;: &quot;{&#x27;목록&#x27;: [&#x27;치킨&#x27;], &#x27;이름&#x27;: &#x27;치킨&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;재도전\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;menus = set(data[&#x27;목록&#x27;])\nname = data[&#x27;이름&#x27;]\nif name in menus:\n    result = &#x27;통과&#x27;\nelse:\n    result = &#x27;재도전&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;menu_list = data[&#x27;목록&#x27;]\nname = data[&#x27;이름&#x27;]\nif name in menu_list:\n    print(&#x27;통과&#x27;)\nelse:\n    print(&#x27;재도전&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;재도전\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>집합 · 추가·삭제</h3>
+<pre>{&quot;error&quot;: &quot;문제를 만들지 못했어요. 다시 만들어 주세요.&quot;, &quot;reasons&quot;: {&quot;draft&quot;: [&quot;d01: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d02: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d03: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;[input.unstated-item] 코드가 입력 목록에 넣거나 빼는 고정 항목을 문제에 적어 주세요: 서준&quot;]}}</pre>
+</article>
+<article><h3>조건문 · if·else</h3>
+<p>오늘 비가 오는지가 적혀 있어요.</p><p><b>비가 오면 우산, 아니면 그대로라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;비 오는 날&quot;,
+      &quot;v&quot;: &quot;True&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;맑은 날&quot;,
+      &quot;v&quot;: &quot;False&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;다시 비&quot;,
+      &quot;v&quot;: &quot;True&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;우산\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;그대로\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;우산\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data:\n    answer = &#x27;우산&#x27;\nelse:\n    answer = &#x27;그대로&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data:\n    print(&#x27;우산&#x27;)\nelse:\n    print(&#x27;그대로&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;우산\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;그대로\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;우산\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>조건문 · 다중 조건</h3>
+<p>놀이기구는 키가 120cm 이상 150cm 이하인 사람만 탈 수 있어요.</p><p><b>탈 수 있으면 통과, 아니면 재도전이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;작은 키&quot;,
+      &quot;v&quot;: &quot;115&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;맞는 키&quot;,
+      &quot;v&quot;: &quot;135&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;끝 키&quot;,
+      &quot;v&quot;: &quot;150&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;재도전\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if 120 &lt;= data &lt;= 150:\n    result = &#x27;통과&#x27;\nelse:\n    result = &#x27;재도전&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if 120 &lt;= data &lt;= 150:\n    print(&#x27;통과&#x27;)\nelse:\n    print(&#x27;재도전&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;재도전\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>조건문 · 중첩 조건</h3>
+<p>교통카드 잔액이 1500원 이상이면 버스를 탈 수 있고, 3000원 이상이면 왕복 가능해요.</p><p><b>카드로 왕복 가능, 편도 가능, 탑승 불가 중 하나를 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;넉넉한 잔액&quot;,
+      &quot;v&quot;: &quot;3200&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;조금 모자람&quot;,
+      &quot;v&quot;: &quot;1800&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;기준 잔액&quot;,
+      &quot;v&quot;: &quot;1500&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;왕복 가능\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;편도 가능\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;편도 가능\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data &gt;= 3000:\n    result = &#x27;왕복 가능&#x27;\nelif data &gt;= 1500:\n    result = &#x27;편도 가능&#x27;\nelse:\n    result = &#x27;탑승 불가&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data &gt;= 3000:\n    print(&#x27;왕복 가능&#x27;)\nelif data &gt;= 1500:\n    print(&#x27;편도 가능&#x27;)\nelse:\n    print(&#x27;탑승 불가&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;왕복 가능\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;편도 가능\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;편도 가능\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>반복문 · for</h3>
+<p>오늘 산 간식 가격 목록이 적혀 있어요.</p><p><b>간식에 쓴 돈이 모두 얼마인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;간식 세 개&quot;,
+      &quot;v&quot;: &quot;[1200, 800, 1500]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;간식 네 개&quot;,
+      &quot;v&quot;: &quot;[500, 700, 600, 900]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 영수증&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3500\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;2700\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;0\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;total = 0\nfor price in data:\n    total += price\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(sum(data))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2700\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>반복문 · while</h3>
+<p>매주 받은 용돈이 순서대로 적혀 있고, 목표 금액도 함께 있어요.</p><p><b>모은 돈이 목표 이상이 되는 데 몇 주가 걸리는지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;차곡차곡&quot;,
+      &quot;v&quot;: &quot;{&#x27;용돈&#x27;:[2000, 1500, 3000, 1000], &#x27;목표&#x27;:5000}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;조금 늦게&quot;,
+      &quot;v&quot;: &quot;{&#x27;용돈&#x27;:[1000, 1000, 1000, 1000, 1000], &#x27;목표&#x27;:4500}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;한 주면 충분&quot;,
+      &quot;v&quot;: &quot;{&#x27;용돈&#x27;:[5000, 1000, 1000], &#x27;목표&#x27;:5000}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;5\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;1\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;money = data[&#x27;용돈&#x27;]\ntarget = data[&#x27;목표&#x27;]\ntotal = 0\nweek = 0\nwhile total &lt; target:\n    total += money[week]\n    week += 1\nprint(week)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nweeks = 0\nfor money in data[&#x27;용돈&#x27;]:\n    total += money\n    weeks += 1\n    if total &gt;= data[&#x27;목표&#x27;]:\n        break\nprint(weeks)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;5\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;1\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>반복문 · 중첩 반복</h3>
+<p>반별 출석표가 두 칸씩 적혀 있어요. 앞칸은 반 이름이고 뒷칸은 줄 선 학생 수예요.</p><p><b>모든 반의 줄 선 학생 수를 합해서 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;세 반&quot;,
+      &quot;v&quot;: &quot;[[&#x27;1반&#x27;, 12], [&#x27;2반&#x27;, 15], [&#x27;3반&#x27;, 13]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;두 반&quot;,
+      &quot;v&quot;: &quot;[[&#x27;하늘반&#x27;, 9], [&#x27;바다반&#x27;, 11]]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 줄표&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;40\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;20\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;0\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;total = 0\nfor row in data:\n    for item in row:\n        if type(item) == int:\n            total += item\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nfor item in data:\n    total += item[1]\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;40\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;20\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>반복문 · 누적·세기</h3>
+<p>장바구니에 담은 과일 가격이 목록으로 있어요.</p><p><b>과일을 사는 데 드는 금액이 모두 얼마인지 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;과일 세 개&quot;,
+      &quot;v&quot;: &quot;[1200, 800, 1500]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;과일 네 개&quot;,
+      &quot;v&quot;: &quot;[500, 700, 900, 1100]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 장바구니&quot;,
+      &quot;v&quot;: &quot;[]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3500\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;3200\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;0\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;total = 0\nfor price in data:\n    total += price\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nfor price in data:\n    total += price\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3200\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>함수 · 정의·호출</h3>
+<p>주문한 음식 값에 배달비 3000원을 더해 결제할 금액을 알아보려고 해요.</p><p><b>배달비 3000원을 더한 총액을 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;한 그릇 주문&quot;,
+      &quot;v&quot;: &quot;12000&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;두 메뉴 주문&quot;,
+      &quot;v&quot;: &quot;18500&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;무료 음식값&quot;,
+      &quot;v&quot;: &quot;0&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;15000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;21500\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;3000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;def total_price(price):\n    return price + 3000\n\nanswer = total_price(data)\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = data + 3000\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;15000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;21500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>함수 · 매개변수</h3>
+<p>택배 요금은 무게가 5kg 이하면 3000원, 5kg 초과면 4500원이고, 제주면 2000원을 더해요.</p><p><b>보내는 무게와 지역이 주어질 때 택배 요금을 알려 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;가벼운 서울&quot;,
+      &quot;v&quot;: &quot;{&#x27;무게&#x27;: 3, &#x27;지역&#x27;: &#x27;서울&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;무거운 제주&quot;,
+      &quot;v&quot;: &quot;{&#x27;무게&#x27;: 7, &#x27;지역&#x27;: &#x27;제주&#x27;}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;딱 5kg 제주&quot;,
+      &quot;v&quot;: &quot;{&#x27;무게&#x27;: 5, &#x27;지역&#x27;: &#x27;제주&#x27;}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;3000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;6500\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;5000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;def fee(weight, region):\n    cost = 3000\n    if weight &gt; 5:\n        cost = 4500\n    if region == &#x27;제주&#x27;:\n        cost += 2000\n    return cost\n\nprint(fee(data[&#x27;무게&#x27;], data[&#x27;지역&#x27;]))&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;weight = data[&#x27;무게&#x27;]\nregion = data[&#x27;지역&#x27;]\n\nif weight &lt;= 5:\n    fee = 3000\nelse:\n    fee = 4500\n\nif region == &#x27;제주&#x27;:\n    fee += 2000\n\nprint(fee)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;6500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;5000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>함수 · 반환값</h3>
+<p>배달비는 기본 요금에 거리 1km마다 700원을 더해요.</p><p><b>주문 거리와 기본 요금으로 총 배달비를 구해 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;가까운 배달&quot;,
+      &quot;v&quot;: &quot;{&#x27;거리&#x27;: 2, &#x27;기본요금&#x27;: 3000}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;조금 먼 배달&quot;,
+      &quot;v&quot;: &quot;{&#x27;거리&#x27;: 5, &#x27;기본요금&#x27;: 2500}&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;매장 앞&quot;,
+      &quot;v&quot;: &quot;{&#x27;거리&#x27;: 0, &#x27;기본요금&#x27;: 4000}&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;4400\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;6000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;4000\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;def delivery_fee(distance, base_fee):\n    total = base_fee + distance * 700\n    return total\n\nanswer = delivery_fee(data[&#x27;거리&#x27;], data[&#x27;기본요금&#x27;])\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;distance = data[&#x27;거리&#x27;]\nbase_fee = data[&#x27;기본요금&#x27;]\ntotal = base_fee + distance * 700\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;4400\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;6000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;4000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>기초 문법 · 변수·자료형</h3>
+<p>놀이기구는 키가 140cm 이상이면 탈 수 있어요.</p><p><b>탈 수 있으면 통과, 아니면 재도전이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;큰 키&quot;,
+      &quot;v&quot;: &quot;145&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;작은 키&quot;,
+      &quot;v&quot;: &quot;132&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;기준 키&quot;,
+      &quot;v&quot;: &quot;140&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;재도전\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data &gt;= 140:\n    result = &#x27;통과&#x27;\nelse:\n    result = &#x27;재도전&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data &gt;= 140:\n    print(&#x27;통과&#x27;)\nelse:\n    print(&#x27;재도전&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;재도전\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>기초 문법 · 입력·출력</h3>
+<p>오늘 급식 메뉴가 한 줄로 적혀 있어요.</p><p><b>공백으로 나눈 메뉴들 중 세 번째 메뉴를 구하고, 없으면 없음이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;메뉴 네 개&quot;,
+      &quot;v&quot;: &quot;&#x27;밥 국 김치 불고기&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;메뉴 세 개&quot;,
+      &quot;v&quot;: &quot;&#x27;우유 빵 수프&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;메뉴 두 개&quot;,
+      &quot;v&quot;: &quot;&#x27;주스 샌드위치&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;김치\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;수프\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;없음\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;menus = data.split()\nif len(menus) &gt;= 3:\n    answer = menus[2]\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;menus = data.split()\nif len(menus) &gt;= 3:\n    print(menus[2])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;김치\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;수프\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>
+<article><h3>기초 문법 · 연산자</h3>
+<p>놀이기구는 키가 130cm보다 크면 탈 수 있어요.</p><p><b>탈 수 있으면 통과, 아니면 재도전이라고 보여 주세요.</b></p><details><summary>입력·출력·풀이</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;키 135&quot;,
+      &quot;v&quot;: &quot;135&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;키 142&quot;,
+      &quot;v&quot;: &quot;142&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;키 130&quot;,
+      &quot;v&quot;: &quot;130&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;runs&quot;: [
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;통과\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    },
+    {
+      &quot;output&quot;: &quot;재도전\n&quot;,
+      &quot;error&quot;: &quot;&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if data &gt; 130:\n    answer = &#x27;통과&#x27;\nelse:\n    answer = &#x27;재도전&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data &gt; 130:\n    print(&#x27;통과&#x27;)\nelse:\n    print(&#x27;재도전&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;재도전\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  }
+}</pre></details>
+</article>

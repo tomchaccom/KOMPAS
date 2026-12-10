@@ -10,7 +10,6 @@
 
 LLM 호출은 call_llm(messages, schema, timeout) 로 주입받는다. 테스트는 가짜를 넣는다.
 """
-import http.client
 import json
 import os
 import random
@@ -21,6 +20,8 @@ import urllib.error
 import urllib.request
 
 from pydantic import ValidationError
+
+import _llm
 
 from _pipeline import run
 from _progress import step
@@ -66,71 +67,23 @@ SYSTEM = '\n'.join([
 
 # ── LLM 호출 ────────────────────────────────────────────────
 
-API_URL = 'https://llm.pcl.kr/v1/chat/completions'
-# 자체 서빙 pickle-general 은 2026-10-16 03시경부터 첫 토큰 전에 30초로 끊긴다. 같은 키의 유료 모델로 바꾸고,
-# 서버를 고르는 일은 코드 수정 없이 Vercel 환경변수 LLM_MODEL 로 한다.
-# 기본은 gpt-5.4 (2026-10-18 eval): mini 는 집합 수업을 공백 정리로 엉뚱하게 골랐고, claude-sonnet-5-5 는 15~28초에
-# 게이트웨이가 켠 추론이 max_tokens 의 절반을 먹어 JSON 이 잘릴 위험이 있었다.
-MODEL = os.environ.get('LLM_MODEL') or 'openai/gpt-5.4'
+# 외부 호출과 공급자 설정은 _llm 에 둔다. 기존 평가 도구의 _post 교체도 유지한다.
+API_URL = _llm.provider().endpoint
+MODEL = _llm.model_name()
 
 
 def _post(body, key, timeout):
-    """게이트웨이가 가끔 504·502 를 낸다 (2026-10-16 eval 20회 중 2회, 9초쯤). 남은 시간 안에서 한 번만 다시 보낸다."""
-    end = time.monotonic() + timeout
-    for attempt in (1, 2):
-        req = urllib.request.Request(API_URL, data=json.dumps(body).encode(), method='POST', headers={
-            'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
-        try:
-            with urllib.request.urlopen(req, timeout=max(1, end - time.monotonic())) as r:
-                return json.loads(r.read())['choices'][0]['message']['content']
-        except urllib.error.HTTPError as e:
-            if e.code not in (502, 503, 504) or attempt == 2 or end - time.monotonic() < 5:
-                raise
-        except (http.client.RemoteDisconnected, ConnectionResetError):
-            if attempt == 2 or end - time.monotonic() < 5:
-                raise
+    return _llm.post(body, key, timeout, url=_llm.provider().endpoint)
 
 
-def _flat(s, defs=None):
-    """게이트웨이 뒤 OpenAI 는 $defs·$ref 가 있거나 additionalProperties 가 빠진 객체가 있으면 400 을 낸다.
-    pydantic 스키마는 둘 다 해당돼 초안이 매번 json_object 로 내려갔다 (2026-10-16 eval 23/23).
-    maxLength 는 설명 글로 옮긴다 — 그대로 주면 그 길이에서 문장을 자른다 (situation 9/21, goals 8/25)."""
-    defs = s.get('$defs', {}) if defs is None else defs
-    if isinstance(s, dict):
-        if '$ref' in s:
-            rest = {k: v for k, v in s.items() if k != '$ref'}
-            return _flat({**defs[s['$ref'].split('/')[-1]], **rest}, defs)
-        o = {k: _flat(v, defs) for k, v in s.items() if k not in ('$defs', 'maxLength')}
-        if 'maxLength' in s:  # 스키마로 주면 모델이 그 길이에서 말을 자른다 ('…실행하면 성'). 길이는 pydantic 이 검사한다
-            o['description'] = (o.get('description', '') + f" ({s['maxLength']}자 안)").strip()
-        if o.get('type') == 'object':
-            o.setdefault('additionalProperties', False)
-        return o
-    if isinstance(s, list):
-        return [_flat(v, defs) for v in s]
-    return s
+_flat = _llm.flat
 
 
-def pickle_llm(messages, schema, timeout, model=None):
-    """structured output 을 쓴다. 서버가 거절하면 JSON 모드로 내려간다.
+def llm(messages, schema, timeout, model=None):
+    return _llm.call(messages, schema, timeout, model=model, transport=_post)
 
-    평가에서 json_schema 는 매번 받아들여졌다. 어느 쪽이든 결과는 pydantic 이 똑같이 검사한다.
-    """
-    key = re.sub(r'\s', '', os.environ.get('PICKLE_API_KEY', ''))
-    if not key:
-        raise RuntimeError('PICKLE_API_KEY 가 설정되지 않았습니다.')
-    body = {'model': model or MODEL, 'max_tokens': 1500, 'messages': messages}
-    end = time.monotonic() + timeout
-    try:
-        return _post({**body, 'response_format': {
-            'type': 'json_schema', 'json_schema': {'name': 'mission', 'schema': _flat(schema)}}}, key, timeout)
-    except urllib.error.HTTPError as e:
-        if e.code != 400:
-            raise
-    messages = [{**messages[0], 'content': messages[0]['content'] + '\n\n스키마:\n' +
-                 json.dumps(schema, ensure_ascii=False)}] + messages[1:]
-    # 400 까지 쓴 시간을 빼고 남은 만큼만 — 처음 timeout 을 다시 주면 DEADLINE 을 넘을 수 있다
-    return _post({**body, 'messages': messages, 'response_format': {'type': 'json_object'}}, key, max(1, end - time.monotonic()))
+
+pickle_llm = llm  # 기존 API·평가 도구가 사용하던 이름
 
 
 def _json(raw):

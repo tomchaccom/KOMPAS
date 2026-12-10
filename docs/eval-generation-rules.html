@@ -1,0 +1,189 @@
+<!doctype html><meta charset="utf-8"><title>반복 생성과 룰 검사 결과</title>
+<style>body{font:16px/1.7 system-ui;max-width:1100px;margin:40px auto;padding:0 24px}
+table{border-collapse:collapse;width:100%;margin:20px 0}td,th{text-align:left;border:1px solid #ccc;padding:8px}
+pre{white-space:pre-wrap;background:#f5f5f5;padding:12px}article{border-top:1px solid #ccc;padding:12px 0}</style>
+<h1>유형별 반복 생성과 룰 검사 결과</h1>
+<p>32개 세부 유형당 3개, 총 96개를 요청했습니다. 생성 성공 41개, 생성 검사 실패 4개, API 429 오류 51개입니다. 별도 풀이까지 완료한 40개 중 32개가 일치했고 8개가 불일치했습니다.</p>
+<p><b>API의 유료 모델 금액 한도가 소진됐습니다.</b> 적용 후 새 32개 검증도 credit_exhausted로 막혔습니다. 아래는 저장된 실제 응답을 새 룰로 재검사한 결과이며, 룰 적용 후 생성 성공률 향상을 측정한 실험은 아닙니다.</p>
+<p>기존 검사를 통과한 신규 문제 중 6개에서 추가 누락을 찾았습니다. 별도 풀이와 불일치한 8개 중 5개를 잡았습니다. 나머지 불일치와 이야기의 자연스러움은 추가 검토가 필요합니다.</p>
+<h2>반복된 누락과 유형 이탈</h2>
+<p>이전 실험과 신규 실험의 중복을 제거한 실제 초안 172개를 재검사했습니다. 빈도는 재시도 응답도 포함한 초안 수이므로 독립적인 문제 실패율과 다릅니다.</p>
+<table><tr><th>규칙</th><th>검출 초안 수</th></tr>
+<tr><td>output.fallback-word</td><td>4</td></tr>
+<tr><td>input.missing-position</td><td>4</td></tr>
+<tr><td>output.index-base</td><td>4</td></tr>
+<tr><td>type.string-search</td><td>2</td></tr>
+<tr><td>type.string-format</td><td>2</td></tr>
+<tr><td>type.tuple-create</td><td>2</td></tr>
+<tr><td>type.set-membership</td><td>2</td></tr>
+<tr><td>type.tuple-unpack</td><td>1</td></tr>
+<tr><td>type.dict-iterate</td><td>1</td></tr>
+<tr><td>type.nested-loop</td><td>1</td></tr>
+<tr><td>output.format</td><td>1</td></tr>
+</table><h2>32개 세부 유형별 추가 생성 결과</h2><table><tr><th>유형</th><th>생성 성공</th><th>별도 풀이 일치</th><th>생성 검사 실패</th><th>API 오류</th></tr>
+<tr><td>문자열 · 나누기</td><td>3/3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>문자열 · 인덱스·자르기</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>문자열 · 찾기·바꾸기</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>문자열 · 형식화</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>리스트 · 조회·인덱스</td><td>3/3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>리스트 · 삽입·삭제</td><td>2/3</td><td>2</td><td>1</td><td>0</td></tr>
+<tr><td>리스트 · 추가·수정</td><td>3/3</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>리스트 · 정렬·뒤집기</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>리스트 · 순회</td><td>3/3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>튜플 · 조회·인덱스</td><td>3/3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>튜플 · 언패킹</td><td>3/3</td><td>3</td><td>0</td><td>0</td></tr>
+<tr><td>딕셔너리 · 조회·수정</td><td>1/3</td><td>1</td><td>2</td><td>0</td></tr>
+<tr><td>딕셔너리 · 추가·삭제</td><td>2/3</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>딕셔너리 · 키·값 순회</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>딕셔너리 · 키 확인</td><td>3/3</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>집합 · 중복 제거</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>집합 · 집합 연산</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>집합 · 포함 확인</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>집합 · 추가·삭제</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>조건문 · if·else</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>조건문 · 다중 조건</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>조건문 · 중첩 조건</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>반복문 · for</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>반복문 · while</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>반복문 · 중첩 반복</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>반복문 · 누적·세기</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>함수 · 정의·호출</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>함수 · 매개변수</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>함수 · 반환값</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>기초 문법 · 변수·자료형</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>기초 문법 · 입력·출력</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+<tr><td>기초 문법 · 연산자</td><td>0/3</td><td>0</td><td>0</td><td>3</td></tr>
+</table><h2>새 룰이 추가로 잡은 생성 결과</h2>
+<article><h3>string-2-s1 · 문자열 · 인덱스·자르기</h3><p>버스 번호판이 문자열로 적혀 있어요.</p><p>번호판의 마지막 글자를 보여 주세요.</p><ul><li>[input.missing-position] 자료 중 요청한 자리가 없는 경우가 있어요. 그때의 결과를 요청에 적거나 자료를 바꿔 주세요.</li><li>[output.fallback-word] 코드가 출력하는 고정 낱말을 요청에도 적어 주세요: 없음</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;일반 번호&quot;,
+      &quot;v&quot;: &quot;&#x27;7215&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;한 글자 번호&quot;,
+      &quot;v&quot;: &quot;&#x27;8&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;빈 번호판&quot;,
+      &quot;v&quot;: &quot;&#x27;&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;result = data[-1] if data != &#x27;&#x27; else &#x27;없음&#x27;\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>string-3-s1 · 문자열 · 찾기·바꾸기</h3><p>오늘 급식 메뉴판이 한 줄 글자로 적혀 있어요.</p><p>메뉴판에서 &#x27;우동&#x27;이 처음 나타나는 자리를 찾아 없으면 -1을 보여 주세요.</p><ul><li>[output.index-base] 찾은 위치를 0부터 셀지 1부터 셀지 요청에 적어 주세요.</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;우동 있음&quot;,
+      &quot;v&quot;: &quot;&#x27;김밥 우동 단무지&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;앞에 있음&quot;,
+      &quot;v&quot;: &quot;&#x27;우동 김치볶음밥 우유&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;없는 메뉴&quot;,
+      &quot;v&quot;: &quot;&#x27;김밥 라면 단무지&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;result = data.find(&#x27;우동&#x27;)\nprint(result)&quot;
+}</pre></details></article>
+<article><h3>string-3-s3 · 문자열 · 찾기·바꾸기</h3><p>버스 번호판 글자가 적혀 있어요.</p><p>번호판에서 3이 처음 나타나는 자리를 알려 주고, 없으면 없음이라고 보여 주세요.</p><ul><li>[output.index-base] 찾은 위치를 0부터 셀지 1부터 셀지 요청에 적어 주세요.</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;3이 앞쪽&quot;,
+      &quot;v&quot;: &quot;&#x27;2713-45&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;3이 중간&quot;,
+      &quot;v&quot;: &quot;&#x27;82-314&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;3이 없음&quot;,
+      &quot;v&quot;: &quot;&#x27;560-82&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;empty&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;pos = data.find(&#x27;3&#x27;)\nanswer = pos if pos != -1 else &#x27;없음&#x27;\nprint(answer)&quot;
+}</pre></details></article>
+<article><h3>string-4-s1 · 문자열 · 형식화</h3><p>오늘 급식 정보가 &quot;메뉴,가격&quot; 순서로 적혀 있어요.</p><p>오늘의 급식 안내 한 줄을 정해진 형식으로 보여 주세요.</p><ul><li>[output.format] 출력에 붙일 고정 문구와 형식을 요청에 보여 주세요. 코드에만 형식이 있어요.</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;기본 급식&quot;,
+      &quot;v&quot;: &quot;&#x27;카레라이스,4500&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;면 요리&quot;,
+      &quot;v&quot;: &quot;&#x27;잔치국수,3800&#x27;&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;가격 0원&quot;,
+      &quot;v&quot;: &quot;&#x27;보리차,0&#x27;&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nmenu = parts[0]\nprice = parts[1]\nprint(f\&quot;오늘의 급식: {menu} {price}원\&quot;)&quot;
+}</pre></details></article>
+<article><h3>list-3-s2 · 리스트 · 추가·수정</h3><p>오늘 시간표가 순서대로 적혀 있어요.</p><p>4교시 과목을 과학으로 고친 뒤 시간표를 그대로 보여 주세요.</p><ul><li>[input.missing-position] 자료 중 요청한 자리가 없는 경우가 있어요. 그때의 결과를 요청에 적거나 자료를 바꿔 주세요.</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;보통 시간표&quot;,
+      &quot;v&quot;: &quot;[&#x27;국어&#x27;, &#x27;영어&#x27;, &#x27;수학&#x27;, &#x27;사회&#x27;, &#x27;음악&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;짧은 시간표&quot;,
+      &quot;v&quot;: &quot;[&#x27;미술&#x27;, &#x27;체육&#x27;, &#x27;국어&#x27;, &#x27;도덕&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;한 교시만&quot;,
+      &quot;v&quot;: &quot;[&#x27;국어&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if len(data) &gt;= 4:\n    data[3] = &#x27;과학&#x27;\nprint(data)&quot;
+}</pre></details></article>
+<article><h3>list-3-s3 · 리스트 · 추가·수정</h3><p>책꽂이에 책 제목을 순서대로 적어 두었어요.</p><p>두 번째 책 제목을 &#x27;수학&#x27;으로 바꾼 뒤 책 목록을 보여 주세요.</p><ul><li>[input.missing-position] 자료 중 요청한 자리가 없는 경우가 있어요. 그때의 결과를 요청에 적거나 자료를 바꿔 주세요.</li></ul><details><summary>입력과 코드</summary><pre>{
+  &quot;inputs&quot;: [
+    {
+      &quot;id&quot;: &quot;d01&quot;,
+      &quot;name&quot;: &quot;책 세 권&quot;,
+      &quot;v&quot;: &quot;[&#x27;과학&#x27;,&#x27;국어&#x27;,&#x27;미술&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d02&quot;,
+      &quot;name&quot;: &quot;책 네 권&quot;,
+      &quot;v&quot;: &quot;[&#x27;영어&#x27;,&#x27;사회&#x27;,&#x27;음악&#x27;,&#x27;체육&#x27;]&quot;
+    },
+    {
+      &quot;id&quot;: &quot;d03&quot;,
+      &quot;name&quot;: &quot;책 한 권&quot;,
+      &quot;v&quot;: &quot;[&#x27;역사&#x27;]&quot;,
+      &quot;counter&quot;: true,
+      &quot;axis&quot;: &quot;boundary&quot;
+    }
+  ],
+  &quot;solution&quot;: &quot;if len(data) &gt; 1:\n    data[1] = &#x27;수학&#x27;\nprint(data)&quot;
+}</pre></details></article>
+<h2>검사 범위</h2><p>생성 서버에서 AST와 리터럴만 검사하며 AI 코드를 실행하지 않습니다. 누락이나 유형 이탈이 확인되면 기존 재요청 경로에 사유를 전달합니다. 고정 문구 검사와 위치 검사에는 제한이 있고, 두 풀이의 일치가 의미의 정확성을 보장하지 않습니다. 실제 AI 코드는 기존 방식대로 강사 브라우저에서 실행합니다.</p>

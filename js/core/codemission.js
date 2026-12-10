@@ -97,9 +97,19 @@
       if (/몇/.test(draft.brief || '') && !/^-?\d+(\.\d+)?$/.test(o)) add('count-not-number', nm + '의 결과가 숫자가 아니에요.');
     });
     if (!uses(draft.concept, usesList)) add('concept', '풀이 코드에 고른 개념이 쓰이지 않았어요.');
-    if (runs.length >= 2 && !runs[0].error && !runs[runs.length - 1].error &&
+    var lastInput = inputs[inputs.length - 1] || {}, lastRun = runs[runs.length - 1];
+    if (lastInput.axis === 'empty' && runs.length === inputs.length && lastRun && !lastRun.error) {
+      var emptyInput = /^(?:\[\s*\]|\{\s*\}|''|"")$/.test(String(lastInput.v || '').trim());
+      var emptyOutput = /^(?:-?0(?:\.0+)?(?:[eE][+-]?\d+)?|없.*|빈.*|미입력|\[\s*\]|\{\s*\}|\(\s*\)|set\(\))$/.test(String(lastRun.output || '').trim());
+      if (!emptyInput && !emptyOutput) add('counter-empty', '빈 자료나 빈 결과를 확인하는 반례인데 자료와 결과가 모두 비어 있지 않아요.');
+    }
+    var boundary = inputs.length === runs.length && inputs.length >= 3 && lastInput.axis === 'boundary';
+    var boundaryVaries = boundary && runs.slice(0, -1).some(function (r) {
+      return !r.error && String(r.output == null ? '' : r.output).trim() !== String(runs[runs.length - 1].output == null ? '' : runs[runs.length - 1].output).trim();
+    });
+    if (runs.length >= 2 && !runs[0].error && !runs[runs.length - 1].error && !boundaryVaries &&
         String(runs[0].output == null ? '' : runs[0].output).trim() === String(runs[runs.length - 1].output == null ? '' : runs[runs.length - 1].output).trim()) {
-      add('counter-same', '반례의 결과가 첫 자료의 결과와 같아요.');
+      add('counter-same', boundary ? '경계값 자료를 포함한 세 자료의 결과가 모두 같아요.' : '반례의 결과가 첫 자료의 결과와 같아요.');
     }
     return out;
   }

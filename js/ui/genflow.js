@@ -32,8 +32,10 @@
   }
   function fail(e) { say(e && e.message ? e.message : '잠시 뒤에 다시 해 주세요.'); }
   function typeDetail() {
-    var s = $('#sg-type-minor');
-    return s && s.value !== '' ? s.options[s.selectedIndex].textContent : '';
+    var s = $('#sg-type-minor'), major = $('#sg-type-major');
+    if (!s || s.value === '') return '';
+    var detail = s.options[s.selectedIndex].textContent;
+    return major && major.value ? major.options[major.selectedIndex].textContent + ' · ' + detail : detail;
   }
 
   /* 남은 생성 — 서버가 알려 준 수만 두 생성 버튼 옆에 보인다. 0 이면 두 버튼을 끈다(다시 켜는 건 새로고침 — 한도는 관리자만 늘린다).
