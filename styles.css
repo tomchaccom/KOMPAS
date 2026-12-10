@@ -267,9 +267,6 @@ dialog::backdrop { background: rgba(20,30,50,.5); }
 .askback { margin-top: 16px; background: var(--violet-soft); border-radius: 14px; padding: 14px 15px; font-size: 14.5px; line-height: 1.6; display: flex; gap: 11px; align-items: flex-start; }
 .askback .av { width: 28px; height: 28px; border-radius: 10px; background: var(--violet); color: var(--paper); display: grid; place-items: center; flex: none; font-size: 14px; font-weight: 800; }
 
-.foot { margin-top: 26px; background: var(--surface); border-radius: 16px; padding: 16px 18px; font-size: 13px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 22px; box-shadow: var(--shadow); }
-.foot b { color: var(--ink); font-weight: 700; }
-
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 
 /* 마무리 한 문장 */
