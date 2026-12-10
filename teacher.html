@@ -63,7 +63,7 @@
   <!-- 새 교실 만들기 — 오른쪽 알림 없음 -->
   <section class="new-room" id="new-room" hidden aria-labelledby="new-room-h">
     <h1 class="big-title" id="new-room-h">새 교실 만들기</h1>
-    <p class="lead">교실을 만들면 학생 계정을 추가하고 미션을 낼 수 있어요.</p>
+    <p class="lead" id="new-room-lead">문제를 만들기 전에 교실을 먼저 만들어주세요. 교실을 만든 뒤 학생을 추가하거나 바로 문제를 만들 수 있어요.</p>
     <label class="nr-lab" for="new-room-name">교실 이름</label>
     <div class="nr-row">
       <input type="text" id="new-room-name" placeholder="예: 2학년 3반">
@@ -398,6 +398,10 @@ window.CC_SUPABASE = {
       if (selectedRoom) placeNav();
       else if (!rooms.length) CC._shellView('new');   /* 교실이 없으면 만들기부터 */
       if (rooms.length === 1 && !selectedRoom) selectRoom(rooms[0]);   /* 교실이 하나면 자동 선택 */
+      if (rooms.length && new URLSearchParams(window.location.search).get('start') === 'make') {
+        if (!selectedRoom) selectRoom(rooms[0]);
+        tab('dtab-missions');
+      }
     });
   }
   function placeNav() {
@@ -418,7 +422,19 @@ window.CC_SUPABASE = {
     var name = $('#new-room-name').value.trim();
     if (!name) { $('#new-room-msg').innerHTML = '<span style="color:var(--coral)">이름을 입력해주세요.</span>'; return; }
     CC.sb.createClassroom(name).then(function (room) {
-      $('#new-room-msg').innerHTML = '<span style="color:var(--green)">' + esc(room.name) + ' 생성! 코드: <b>' + room.code + '</b></span>';
+      var msg = $('#new-room-msg');
+      msg.textContent = '';
+      var note = el('p', '', room.name + ' 교실을 만들었어요. 학생을 추가하거나 문제를 만들 수 있어요. 교실 코드: ' + room.code);
+      msg.appendChild(note);
+      var add = el('button', 'btn o', '학생 추가');
+      add.type = 'button';
+      add.addEventListener('click', function () { selectRoom(room); tab('dtab-invite'); });
+      var make = el('button', 'btn primary', '문제 만들기');
+      make.type = 'button';
+      make.style.marginLeft = '8px';
+      make.addEventListener('click', function () { selectRoom(room); tab('dtab-missions'); });
+      msg.appendChild(add);
+      msg.appendChild(make);
       $('#new-room-name').value = '';
       loadClassrooms();
     }).catch(function (e) { $('#new-room-msg').innerHTML = '<span style="color:var(--coral)">' + esc(e.message) + '</span>'; });
