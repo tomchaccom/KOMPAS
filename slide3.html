@@ -227,6 +227,10 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--yellow); outlin
 .deck-table {width:100%;border-collapse:collapse;margin-top:36px;font-size:27px;text-align:left}
 .deck-table th,.deck-table td {padding:18px;border-bottom:2px solid #d9d9d9}
 .deck-table th {background:var(--yellow-soft)}
+.recap-flow .deck-card p {font-size:27px}
+.recap-flow code {font-size:25px}
+.recap-details {margin-top:32px;border-top:2px solid var(--line);padding-top:22px;display:grid;gap:16px}
+.recap-details p {font-size:26px}
 .impact {display:flex;gap:28px;align-items:center;margin:20px 0 12px}
 .impact strong {font-family:var(--disp);font-size:96px;line-height:1}
 .impact span {font-size:48px}
@@ -255,7 +259,16 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--yellow); outlin
 <section class="slide kompas" aria-label="그래서 만든 것"><p class="kick">KOMPAS · 학생의 판단 기록과 강사의 피드백을 연결합니다</p><h2>풀이 결과와 생각의 과정을 함께</h2><div class="deck-two"><div><h3>학생</h3><p>01 문제 → 02 성공 → 03 설계<br>→ 04 코딩 → 05 정리</p><img src="docs/수업-흐름/s8-tutor.png" alt="학생의 코딩 화면과 튜터" style="width:100%;height:450px;object-fit:cover;object-position:top;margin-top:24px"></div><div><h3>강사</h3><p>문제 확정 → 기록·알림 확인<br>→ 학생별 피드백 → 자료 재구성</p><img src="docs/수업-흐름/t3-detail.png" alt="강사의 학생 상세 기록" style="width:100%;height:450px;object-fit:cover;object-position:top;margin-top:24px"></div></div></section>
 <section class="slide" aria-label="사용 테스트 피드백"><p class="kick">실사용 피드백 · 사용 테스트 3명 · 사용자 제공 내용</p><h2>써보니, 이 부분이 필요했습니다</h2><div id="feedback" class="deck-grid feedback-grid"></div><p class="deck-note">전달받은 의견을 주제별로 묶었습니다. 개별 발언자를 임의로 배정하지 않았습니다.</p></section>
 <section class="slide" aria-label="피드백 반영"><p class="kick">피드백 → 현재 코드에서 확인한 대응</p><h2>사용자가 보려는 정보를 앞에</h2><table class="deck-table"><thead><tr><th>요청</th><th>대응</th><th>상태</th></tr></thead><tbody id="fixes"></tbody></table><p class="deck-note">구현 확인은 현재 저장소 기준입니다. 실서비스 동작과 사용성 개선 효과는 별도 확인이 필요합니다.</p></section>
-<section class="slide" aria-label="코드형 미션"><p class="kick">이전 작업 내역에 제시된 시연 구성 · DB 삽입 여부는 이번 작업에서 미확인</p><h2>익숙한 문제를 수업의 맥락으로</h2><table class="deck-table"><thead><tr><th>시연 미션</th><th>기반 문제</th><th>확인할 반례</th></tr></thead><tbody id="missions"></tbody></table><p class="deck-note">프로그래머스 입문 문제의 학습 개념을 교실 상황으로 바꾼 시연안입니다.</p></section>
+<section class="slide" aria-label="수업에서 짚을 거리">
+<p class="kick">강사 화면 · 반 전체 또는 학생별 미션에서 필요할 때 뽑습니다</p>
+<h2>튜터 대화를 다음 수업의 짚을 거리로</h2>
+<div class="deck-grid recap-flow">
+<article class="deck-card"><span class="tag">01 · 강사가 뽑기 클릭 →</span><h3>끝낸 미션의 대화 수집</h3><p>튜터와 대화하고 마친 미션만 대상입니다. 문제·성공 조건·질문과 답변을 모으고, 학생 이름은 s1·s2 기호로 바꿉니다.</p></article>
+<article class="deck-card"><span class="tag">02 · 캐시 확인 → API → AI</span><h3>같은 막힘을 개념으로 묶기</h3><p>저장된 결과가 없으면<br><code>/api/tutor-recap</code>에서 강사 권한 확인 후 경량 모델을 호출합니다. AI는 개념·대상 학생·질문 인용을 JSON으로 돌려줍니다.</p></article>
+<article class="deck-card"><span class="tag">03 · 서버 검사 → 강사 화면</span><h3>인용을 확인하고 표시</h3><p>질문 인용이 원문과 같은지, 문장 규칙을 지켰는지 검사합니다. 전체 최대 8개·학생당 3개로 제한하고, 반 전체는 해당 학생이 많은 항목부터 보여줍니다.</p></article>
+</div>
+<div class="recap-details"><p><b>호출 제어</b> · 같은 기록의 비어 있지 않은 결과는 브라우저에 저장해 재사용합니다. 새 튜터 대화가 쌓이면 다시 요청하며, JSON 형식 오류는 시간 여유가 있을 때 한 번 재요청합니다.</p><p><b>수업에서 활용</b> · 항목을 펼쳐 학생 질문 원문과 대상을 확인합니다. 어떤 개념을 다시 짚고 어떻게 피드백할지는 강사가 정합니다.</p></div>
+</section>
 <section class="slide" aria-label="생성과 튜터와 알림"><p class="kick">교사가 준비하고 · 학생이 판단하고 · 기록으로 다시 만납니다</p><h2>AI가 맡는 범위를 정했습니다</h2><div class="deck-grid"><article class="deck-card"><span class="tag">단계별 생성</span><h3>완성 전에 확인</h3><p>수업 내용 → 개념 → 이야기 → 문제. 생성 진행을 표시하고 강사가 확정합니다.</p></article><article class="deck-card"><span class="tag">튜터 가드레일</span><h3>문법은 설명</h3><p>미션과 무관한 예시로 문법을 알려주고, 미션의 풀이는 되묻습니다.</p></article><article class="deck-card"><span class="tag">강사 알림</span><h3>사실로 타이밍 전달</h3><p>성공 조건 변경, 에러 뒤 수정, 반복 질문을 모읍니다. 피드백은 강사가 씁니다.</p></article></div></section>
 <section class="slide" aria-label="나침반과 레벨 테스트"><p class="kick">학생 수준과 막힌 지점을 파악하고 싶다는 요청</p><h2>수준과 과정은 따로 살펴봅니다</h2><div class="deck-two"><div><h3>레벨 테스트 · 강사에게만</h3><ul><li>하·중·상 문제지와 문항별 응답 기록</li><li>강사는 학생별 레벨을 보고 난이도를 조정</li><li>학생에게 점수와 레벨을 표시하지 않음</li></ul></div><div><h3>나침반 · 과정의 네 방향</h3><div id="compass" style="width:200px;float:right"></div><p>북 이해 · 동 설계<br>남 구현 · 서 검증</p><p style="margin-top:24px">설계·코드·튜터 질문의 기록을 함께 보고, 강사가 다음 피드백을 정합니다.</p></div></div><p class="deck-note">알림은 관찰할 기록을 안내합니다. 막힌 원인이나 학생의 능력을 자동으로 단정하지 않습니다.</p></section>
 <section class="slide demo" aria-label="시연" id="demo">
@@ -291,7 +304,7 @@ var $ = function(s) {return document.querySelector(s);};
 function node(tag,text) {var e=document.createElement(tag);e.textContent=text;return e;}
 window.SLIDE3_FEEDBACK.forEach(function(f) {var card=node('article','');card.className='deck-card';card.appendChild(node('h3',f.title));card.appendChild(node('p',f.text));$('#feedback').appendChild(card);});
 function rows(id,data) {data.forEach(function(cells) {var tr=node('tr','');cells.forEach(function(v) {tr.appendChild(node('td',v));});$(id).appendChild(tr);});}
-rows('#fixes',window.SLIDE3_FIXES);rows('#missions',window.SLIDE3_MISSIONS);
+rows('#fixes',window.SLIDE3_FIXES);
 var impact=window.SLIDE3_IMPACT;
 impact.cases.forEach(function(item) {
   var card=node('article','');card.appendChild(node('h3',item.label));
