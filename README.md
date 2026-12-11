@@ -160,6 +160,15 @@ LLM_MODEL_LIGHT=gpt-5.4-mini
 게이트웨이를 쓸 때는 `LLM_PROVIDER=pickle`과 `PICKLE_API_KEY`를 설정합니다.
 서버는 배포 환경변수를 사용하며 `.env.local`을 자동으로 읽지 않습니다.
 
+로컬 발표 슬라이드에서 실제 AI를 시연하려면 정적 서버 대신 아래 서버를 실행합니다.
+`/api` 요청은 KOMPAS 배포 서버로 전달하며, 현재 로그인 토큰과 실제 생성 한도를 사용합니다.
+API 키는 배포 서버에만 둡니다. `http.server`는 POST를 지원하지 않아 AI 요청에 501을 반환합니다.
+
+```bash
+python3 tools/dev_server.py --port 8125
+# http://localhost:8125/slide3.html#9
+```
+
 ```bash
 python3 tools/check_llm.py                # 설정만 확인, 키 값은 출력하지 않음
 python3 tools/check_llm.py --live         # 기본 모델에 실제 JSON 요청

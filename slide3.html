@@ -231,9 +231,15 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--yellow); outlin
 .recap-flow code {font-size:25px}
 .recap-details {margin-top:32px;border-top:2px solid var(--line);padding-top:22px;display:grid;gap:16px}
 .recap-details p {font-size:26px}
-.impact {display:flex;gap:28px;align-items:center;margin:20px 0 12px}
-.impact strong {font-family:var(--disp);font-size:96px;line-height:1}
-.impact span {font-size:48px}
+#impact-table {margin-top:28px;font-size:27px}
+#impact-table th,#impact-table td {padding:10px 18px}
+#impact-table tbody tr:nth-child(1),#impact-table tbody tr:nth-child(3) {background:#fff9dc}
+#impact-table tbody tr:nth-last-child(-n+2) {font-weight:700}
+#impact-note {margin-top:18px}
+.impact-followup {margin-top:24px !important}
+.impact-followup h3 {font-size:30px !important;margin-bottom:8px !important}
+.impact-followup p {font-size:24px}
+.impact-followup .deck-note {margin-top:8px}
 .deck-two {display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
 .deck-two h3 {font-size:36px;margin-bottom:16px}
 .deck-two li {margin-bottom:16px}
@@ -288,7 +294,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--yellow); outlin
     <div class="pane" id="pane-s"><span class="who">학생</span><span class="bk">비상 화면</span><iframe name="kompas-student" title="학생 화면" data-src="auth.html"></iframe><img alt="학생 화면 갈무리"></div>
   </div>
 </section>
-<section class="slide" aria-label="사용 효과와 다음 과제"><p class="kick">실사용 결과 · 사용자 보고 사례</p><h2>문제 배부부터 피드백·자료 재구성까지</h2><div id="impact-cases" class="deck-two"></div><p id="impact-note" class="deck-note"></p><div class="deck-two"><div><h3>끝까지 지킨 것</h3><p>학생이 성공을 정의하고 판정합니다.<br>칭찬과 피드백은 강사가 씁니다.</p></div><div><h3>다음 과제 · 학습일지 초안</h3><p>수업 내용·학생 활동·질문 기록을 모아 초안을 만들고, 강사가 관찰과 피드백을 작성·확정합니다.</p><p class="deck-note">추가 요청 사항 · 현재 미구현</p></div></div></section>
+<section class="slide" aria-label="사용 효과와 다음 과제"><p class="kick">실사용 결과 · 강사 3명 실측</p><h2>문제 준비와 중간 확인 시간 감소</h2><table id="impact-table" class="deck-table"><thead><tr><th scope="col">수업 과정</th><th scope="col">기존 시간</th><th scope="col">강사 A</th><th scope="col">강사 B</th><th scope="col">강사 C</th></tr></thead><tbody id="impact-cases"></tbody></table><p id="impact-note" class="deck-note"></p><div class="deck-two impact-followup"><div><h3>끝까지 지킨 것</h3><p>학생이 성공을 정의하고 판정합니다.<br>칭찬과 피드백은 강사가 씁니다.</p></div><div><h3>다음 과제 · 학습일지 초안</h3><p>수업 내용·학생 활동·질문 기록을 모아 초안을 만들고, 강사가 관찰과 피드백을 작성·확정합니다.</p><p class="deck-note">추가 요청 사항 · 현재 미구현</p></div></div></section>
 <section class="slide" aria-label="감사합니다" style="align-items:center;justify-content:center"><h1 style="font-size:160px">감사합니다</h1><p class="lead">시작은 대신해주고, 판단은 하나도 대신하지 않는다.</p><p class="deck-note"><a href="landing.html">KOMPAS 열기</a> · ← → 슬라이드 이동 · 시연 중 B 비상 화면</p></section>
 </div>
 <nav class="nav" aria-label="넘기기">
@@ -306,13 +312,7 @@ window.SLIDE3_FEEDBACK.forEach(function(f) {var card=node('article','');card.cla
 function rows(id,data) {data.forEach(function(cells) {var tr=node('tr','');cells.forEach(function(v) {tr.appendChild(node('td',v));});$(id).appendChild(tr);});}
 rows('#fixes',window.SLIDE3_FIXES);
 var impact=window.SLIDE3_IMPACT;
-impact.cases.forEach(function(item) {
-  var card=node('article','');card.appendChild(node('h3',item.label));
-  var times=node('div','');times.className='impact';
-  times.appendChild(node('strong',item.before+'분'));times.appendChild(node('span','→'));times.appendChild(node('strong',item.after+'분'));
-  card.appendChild(times);card.appendChild(node('p',(item.before-item.after)+'분 단축 · '+Math.round((item.before-item.after)/item.before*100)+'% 감소'));
-  $('#impact-cases').appendChild(card);
-});
+rows('#impact-cases',impact.rows);
 $('#impact-note').textContent=impact.note;
 $('#compass').innerHTML=window.CC.compass.svg(45,0.7);
   /* ── 시연 ──────────────────────────────────────────── */
