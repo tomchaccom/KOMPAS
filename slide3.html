@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<title>KOMPAS 최종 발표 · 실사용 피드백</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- /slide3 — 최종 발표 11장. 실사용 피드백과 대응 상태는 slide3-data.js에서 관리한다.
+1920×1080 무대를 축소하고, 시연은 window.name별 두 세션과 B 키 비상 화면을 사용한다. -->
+<style>
+:root {
+  --paper: #FFFFFF; --ink: #000000; --ink-2: #4A4A4A; --ink-3: #767676;
+  --line: #D9D9D9; --yellow: #FFD400; --yellow-soft: #FFF3A6;
+  --sans: "IBM Plex Sans KR", system-ui, -apple-system, sans-serif;
+  --disp: "Archivo", "IBM Plex Sans KR", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", "IBM Plex Sans KR", monospace;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body { font-family: var(--sans); color: var(--ink); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+
+#stage { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--paper); overflow: hidden; }
+body.full #stage { width: 100vw; height: 100vh; transform: none !important; }
+.slide { position: absolute; inset: 0; padding: 96px 120px 120px; display: none; flex-direction: column; }
+.slide.on { display: flex; }
+
+/* 글자 — 3 m 뒤에서 읽힌다. 본문 30 · 작은 글 24 가 바닥 */
+h1, h2 { font-family: var(--sans); font-weight: 700; letter-spacing: -.035em; line-height: 1.15; }
+h2 { font-size: 64px; max-width: 26ch; }
+.kick { font-size: 26px; color: var(--ink-2); font-weight: 500; margin-bottom: 20px; }
+.lead { font-size: 32px; color: var(--ink-2); line-height: 1.5; margin-top: 24px; max-width: 46ch; }
+p, li { font-size: 30px; line-height: 1.5; }
+.small { font-size: 24px; color: var(--ink-3); }
+code, .code { font-family: var(--mono); }
+
+/* 구간 첫 장 — 노랑 한 면. 이 발표에서 색을 크게 쓰는 곳은 여기뿐이다 */
+.slide.part { background: var(--yellow); justify-content: flex-end; }
+.part .no { font-family: var(--disp); font-weight: 800; font-size: 360px; line-height: .8; letter-spacing: -.06em; }
+.part h2 { font-size: 112px; margin-top: 40px; max-width: 18ch; }
+.part .lead { color: var(--ink); }
+
+/* 표지 */
+.cover { background: var(--yellow); justify-content: space-between; }
+.cover .mark { font-family: var(--disp); font-weight: 500; font-size: 330px; line-height: .82; letter-spacing: -.055em; }
+.cover .sub { font-size: 56px; font-weight: 600; letter-spacing: -.03em; margin-top: 36px; }
+.cover .what { font-size: 36px; font-weight: 500; letter-spacing: -.02em; margin-top: 14px; }
+.cover .meta { font-size: 28px; display: flex; justify-content: space-between; align-items: flex-end; }
+.cover svg { width: 220px; height: 220px; }
+
+/* 설문 — 왼쪽 결과, 오른쪽 "그래서 정한 것" */
+.sv { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 96px; flex: 1; margin-top: 56px; min-height: 0; }
+.sv-q h2 { font-size: 52px; max-width: 34ch; }
+.sv-q { grid-column: 1 / -1; }
+.sv-n { font-size: 24px; color: var(--ink-3); margin-top: 14px; }
+.sample { display: inline-block; background: var(--ink); color: var(--yellow); font-size: 22px; font-weight: 700; padding: 4px 14px; margin-left: 12px; vertical-align: middle; }
+.bars { display: grid; gap: 22px; align-content: start; }
+.bar .lab { display: flex; justify-content: space-between; font-size: 28px; gap: 24px; }
+.bar .lab b { font-family: var(--disp); font-weight: 800; font-size: 34px; font-variant-numeric: tabular-nums; }
+.bar svg { display: block; width: 100%; height: 22px; margin-top: 8px; }
+.stack svg { display: block; width: 100%; height: auto; overflow: visible; }
+.stack .keys { display: flex; flex-wrap: wrap; gap: 14px 36px; margin-top: 26px; font-size: 28px; }
+.stack .keys i { display: inline-block; width: 22px; height: 22px; vertical-align: -3px; margin-right: 10px; border: 2px solid var(--ink); }
+.scale svg { display: block; width: 100%; height: 260px; overflow: visible; }
+.quotes { display: grid; gap: 26px; align-content: start; }
+.quote { border-left: 8px solid var(--ink); padding: 6px 0 6px 28px; }
+.quote p { font-size: 32px; line-height: 1.45; }
+.quote .who { font-size: 22px; color: var(--ink-3); margin-top: 8px; }
+.quote.no { border-left-color: var(--line); }
+.quote.no p { color: var(--ink-2); }
+.verdict { font-size: 22px; font-weight: 700; margin-right: 10px; padding: 2px 10px; }
+.verdict.yes { background: var(--yellow); }
+.verdict.no { border: 2px solid var(--ink); }
+.links { border-top: 4px solid var(--ink); padding-top: 28px; align-self: start; }
+.links .t { font-size: 24px; color: var(--ink-2); font-weight: 600; margin-bottom: 18px; }
+.links li { list-style: none; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.links ul { padding: 0; }
+.links .ph { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+.links .ft { font-size: 26px; color: var(--ink-2); margin-top: 6px; }
+.extra-quote { margin-top: 44px; }
+
+/* 철학 한 줄 */
+.motto { justify-content: center; }
+.motto p.big { font-size: 104px; font-weight: 700; letter-spacing: -.045em; line-height: 1.18; }
+.motto mark { background: var(--yellow); color: var(--ink); padding: 0 .1em; }
+
+/* 이름 — 아이콘 크게, 뜻은 brand.md 그대로 */
+.name-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 88px; align-items: center; margin-top: 36px; }
+.name-grid img { width: 400px; height: 400px; display: block; }
+.name h2 { font-size: 88px; max-width: 14ch; }
+.name .lead { max-width: 40ch; }
+.name .lead b { color: var(--ink); font-weight: 700; }
+.rose { display: flex; padding: 0; margin-top: auto; border-top: 4px solid var(--ink); }
+.rose li { list-style: none; font-size: 34px; padding-top: 18px; }
+.rose li + li { margin-left: 28px; }
+.rose li + li::before { content: "→"; margin-right: 28px; color: var(--ink-3); }
+.rose b { font-family: var(--sans); font-weight: 700; margin-right: 8px; }
+.rose-note { margin-top: 14px; max-width: 80ch; }
+
+/* 신호 셋 — 큰 수 하나에 문장 하나 */
+.signals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 64px; margin-top: 52px; flex: 1; min-height: 0; }
+.signal { display: flex; flex-direction: column; border-top: 4px solid var(--ink); padding-top: 20px; }
+.signal .sn { font-family: var(--disp); font-size: 64px; font-weight: 500; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.signal .sn b { font-size: 200px; font-weight: 800; letter-spacing: -.06em; }
+.signal .sd { font-size: 24px; color: var(--ink-2); margin-top: 14px; }
+.signal h3 { font-size: 40px; line-height: 1.3; letter-spacing: -.025em; margin-top: 28px; }
+.signal .made { margin-top: auto; background: var(--yellow); padding: 20px 24px; font-size: 28px; line-height: 1.4; font-weight: 600; }
+.signals.tight { margin-top: 36px; }
+.tight .signal .sn b { font-size: 150px; }
+.tight .signal h3 { font-size: 34px; margin-top: 20px; }
+.signal .made span { display: block; font-size: 22px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+
+/* 그래서 만든 것 — 왼쪽 학생 · 강사 두 줄(위에서 아래로 순서), 오른쪽 실제 화면 둘 */
+.kompas .lead { max-width: none; margin-top: 16px; }
+.made-grid { display: grid; grid-template-columns: minmax(0, 1fr) 640px; gap: 72px; margin-top: 40px; flex: 1; min-height: 0; }
+.lanes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.lane-who { font-size: 30px; font-weight: 700; padding-bottom: 10px; border-bottom: 4px solid var(--ink); }
+.lane { padding: 0; }
+.lane li { list-style: none; padding: 14px 0 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
+.lane.t li { background: var(--yellow); padding-left: 18px; padding-right: 18px; border-bottom-color: var(--ink); }
+.lane b { font-size: 34px; letter-spacing: -.02em; line-height: 1.25; }
+.lane span { font-size: 24px; line-height: 1.4; color: var(--ink-2); }
+.lane.t span { color: var(--ink); }
+.pics { display: grid; grid-template-rows: 1fr 1fr; gap: 28px; min-height: 0; }
+.pics figure { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.pics img { flex: 1; min-height: 0; width: 100%; object-fit: cover; object-position: top left; border: 3px solid var(--ink); display: block; }
+.pics figcaption { font-size: 22px; color: var(--ink-2); margin-top: 8px; }
+
+/* 레벨 테스트 — 학생 화면 · 강사 화면 */
+.shots { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 64px; margin-top: 48px; flex: 1; min-height: 0; }
+.shot { display: flex; flex-direction: column; min-height: 0; }
+.shot img { width: 100%; flex: 1; min-height: 0; object-fit: contain; object-position: top left; border: 3px solid var(--ink); background: #fff; }
+.shot img.fit { flex: none; height: auto; }
+.shot h3 { font-size: 36px; }
+.shot ul { padding: 0; margin: 12px 0 22px; }
+.shot li { list-style: none; font-size: 26px; color: var(--ink-2); }
+
+/* 설문 문항 목록 — 두 단, 번호는 설문지 순서. 노란 번호 = 다음 장의 신호 */
+.qs { columns: 2; column-gap: 80px; margin-top: 44px; padding: 0; flex: 1; min-height: 0; }
+.qs li { list-style: none; break-inside: avoid; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 0 18px; padding: 14px 0 16px; border-top: 1px solid var(--line); }
+.qs .qn { font-family: var(--disp); font-weight: 800; font-size: 30px; line-height: 1.2; text-align: center; align-self: start; padding: 2px 0; font-variant-numeric: tabular-nums; }
+.qs li.sig .qn { background: var(--yellow); }
+.qs .qt { font-size: 29px; line-height: 1.4; }
+.qs .qk { display: inline-block; font-size: 22px; font-weight: 600; color: var(--ink-2); border: 2px solid var(--ink-3); padding: 0 8px; margin-left: 10px; vertical-align: 2px; white-space: nowrap; }
+.qs-note { font-size: 24px; color: var(--ink-2); border-top: 4px solid var(--ink); padding-top: 18px; display: flex; gap: 48px; }
+.asides { display: grid; gap: 6px; margin-top: 28px; font-size: 24px; color: var(--ink-2); }
+.asides b { color: var(--ink); font-weight: 700; margin-right: 14px; }
+.asides:empty { display: none; }
+.qs-note i { display: inline-block; width: 26px; height: 26px; background: var(--yellow); vertical-align: -5px; margin-right: 10px; }
+
+/* 나침반 — 정적인 한 장. 왼쪽 바늘, 오른쪽 규칙 넷 */
+.vec { display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 96px; margin-top: 40px; flex: 1; min-height: 0; align-items: start; }
+.vec .dial { color: var(--ink); }
+.vec .dial svg { width: 500px; height: 500px; overflow: visible; display: block; }
+.vec .dial .read { font-size: 26px; color: var(--ink-2); text-align: center; margin-top: 18px; }
+.dirs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; padding: 0; }
+.dirs li { list-style: none; border-top: 4px solid var(--ink); padding-top: 12px; font-size: 24px; line-height: 1.4; color: var(--ink-2); }
+.dirs b { display: block; font-size: 34px; color: var(--ink); letter-spacing: -.02em; margin-bottom: 6px; }
+.rules { padding: 0; margin-top: 36px; }
+.rules li { list-style: none; display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 32px; padding: 18px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.rules .eq { font-size: 34px; font-weight: 700; letter-spacing: -.02em; line-height: 1.35; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rules span { font-size: 26px; line-height: 1.45; color: var(--ink-2); }
+.rules li.who { background: var(--yellow); border-top: 0; padding-left: 20px; padding-right: 20px; }
+.rules li.who span { color: var(--ink); }
+
+/* 시연 — 화면 전체 */
+.slide.demo { padding: 0; background: #000; }
+.demo .cap { background: var(--yellow); display: flex; align-items: center; gap: 20px; padding: 10px 16px; min-height: 64px; }
+.demo .cap .now { font-size: clamp(16px, 1.7vw, 30px); font-weight: 700; letter-spacing: -.02em; flex: 1; min-width: 0; }
+.demo .cap .k { font-size: clamp(12px, 1vw, 18px); font-weight: 600; white-space: nowrap; }
+.demo .cap .cnt { font-family: var(--disp); font-weight: 800; font-size: clamp(14px, 1.3vw, 24px); white-space: nowrap; }
+.demo .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.demo .tools button, .nav button { font: inherit; font-size: clamp(12px, .95vw, 17px); font-weight: 600; min-height: 40px; padding: 0 14px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; }
+.demo .tools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.panes { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-height: 0; background: #000; }
+.panes.t { grid-template-columns: 1fr 0; }
+.panes.s { grid-template-columns: 0 1fr; }
+.pane { position: relative; background: #fff; min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+.pane .who { position: absolute; left: 0; top: 0; z-index: 2; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 700; padding: 3px 10px; }
+.pane.lit .who { background: var(--yellow); color: var(--ink); }
+.pane iframe { flex: 1; width: 100%; border: 0; }
+.pane img { display: none; position: absolute; left: 0; top: 0; width: 100%; height: auto; transform-origin: 0 0; }
+.demo.backup .pane iframe { display: none; }
+.demo.backup .pane img { display: block; }
+.demo .bk { display: none; position: absolute; right: 12px; top: 6px; z-index: 2; font-size: 13px; font-weight: 700; background: var(--ink); color: var(--yellow); padding: 3px 10px; }
+.demo.backup .bk { display: block; }
+
+/* 마무리 — 왼쪽 일부러 하지 않은 것, 오른쪽 다음 일정(순서가 있어 번호) */
+.close { display: grid; margin-top: 24px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 112px; }
+.close h2 { font-size: 56px; }
+.nots { padding: 0; margin-top: 40px; }
+.nots li { list-style: none; font-size: 32px; line-height: 1.45; padding: 22px 0; border-top: 1px solid var(--line); }
+.nots li:first-child { border-top: 4px solid var(--ink); }
+.next { padding: 0; margin-top: 40px; counter-reset: n; }
+.next li { list-style: none; counter-increment: n; display: grid; grid-template-columns: 72px minmax(0, 1fr); padding: 20px 0; border-top: 1px solid var(--line); }
+.next li:first-child { border-top: 4px solid var(--ink); }
+.next li::before { content: counter(n); grid-row: span 2; font-family: var(--disp); font-weight: 800; font-size: 44px; line-height: 1; }
+.next li:first-child::before { background: var(--yellow); width: 52px; text-align: center; padding: 4px 0; }
+.next b { font-size: 34px; letter-spacing: -.02em; }
+.next span { font-size: 26px; color: var(--ink-2); margin-top: 4px; }
+.end-links { display: flex; gap: 80px; margin-top: auto; font-size: 30px; }
+.end-links a { color: var(--ink); font-weight: 600; }
+
+/* 넘김 — 늘 보인다(iframe 에 초점이 있으면 키가 그쪽으로 간다) */
+.nav { position: fixed; right: 12px; bottom: 12px; z-index: 50; display: flex; gap: 6px; align-items: center; }
+.nav button { min-width: 48px; min-height: 48px; font-size: 20px; }
+.nav .pg { font-family: var(--disp); font-weight: 800; font-size: 16px; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); padding: 0 10px; min-height: 48px; display: flex; align-items: center; }
+/* 시연 장 — 넘김은 노란 자막 띠 오른쪽 끝으로. 아래 구석에 두면 학생 칸의 오른쪽 아래(다음 · 제출 버튼)를 가린다 */
+body.full .nav { top: 8px; bottom: auto; right: 16px; }
+.demo .cap { padding-right: 220px; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--yellow); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ink); }
+</style>
+<style>
+.deck-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px}
+.deck-card {border-top:5px solid var(--ink);padding:24px;background:#f5f5f2}
+.deck-card h3 {font-size:34px;margin-bottom:18px;line-height:1.3}
+.deck-card p {font-size:28px}
+.deck-card .tag {display:block;font-size:22px;margin-bottom:14px;color:#4a4a4a}
+.deck-note {font-size:24px;color:#4a4a4a;margin-top:28px}
+.feedback-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.feedback-grid .deck-card {padding:18px 24px}
+.feedback-grid .deck-card h3 {font-size:30px;margin-bottom:8px}
+.feedback-grid .deck-card p {font-size:26px}
+.deck-table {width:100%;border-collapse:collapse;margin-top:36px;font-size:27px;text-align:left}
+.deck-table th,.deck-table td {padding:18px;border-bottom:2px solid #d9d9d9}
+.deck-table th {background:var(--yellow-soft)}
+.impact {display:flex;gap:28px;align-items:center;margin:20px 0 12px}
+.impact strong {font-family:var(--disp);font-size:96px;line-height:1}
+.impact span {font-size:48px}
+.deck-two {display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
+.deck-two h3 {font-size:36px;margin-bottom:16px}
+.deck-two li {margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="stage">
+<section class="slide cover on" aria-label="표지">
+  <div>
+    <h1 class="mark">KOMPAS</h1>
+    <p class="sub">의도를 코드로 옮긴다</p>
+    <p class="what">중학생이 모호한 요청을 코드로 옮기는 파이썬 수업 도구</p>
+  </div>
+  <div class="meta">
+    <p>산학협력실무 최종 발표 · 2026년 12월</p>
+    <svg viewBox="0 0 64 64" role="img" aria-label="KOMPAS 아이콘"><path d="M32 6 37 27 58 32 37 37 32 58 27 37 6 32 27 27Z" fill="#000"/><path d="M53 11 40 40 24 24Z" fill="#fff" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg>
+  </div>
+</section>
+<section class="slide" aria-label="설계 철학과 출발점">
+<p class="kick">출발점 · 사전 강사 설문 5명 · slide2-data.js</p><h2>코드 뒤에 가려진 판단을 봅니다</h2>
+<div class="deck-grid"><article class="deck-card"><span class="tag">5 / 5 · 매주 이상</span><h3>왜 그렇게 짰는지<br>설명하지 못한다</h3><p>코드 앞에 설계와 이유를 둡니다.</p></article><article class="deck-card"><span class="tag">4 / 5 · 자주 지적하는 항목</span><h3>문제 해석 자체가<br>다르다</h3><p>코딩 전에 성공 조건을 학생이 정합니다.</p></article><article class="deck-card"><span class="tag">각각 3 / 5 · 복수 선택</span><h3>하드코딩과<br>조건·예외 누락</h3><p>마지막 자료에 반례를 둡니다.</p></article></div>
+<p class="lead">시작은 대신해주고, 판단은 하나도 대신하지 않는다.</p></section>
+<section class="slide kompas" aria-label="그래서 만든 것"><p class="kick">KOMPAS · 학생의 판단 기록과 강사의 피드백을 연결합니다</p><h2>풀이 결과와 생각의 과정을 함께</h2><div class="deck-two"><div><h3>학생</h3><p>01 문제 → 02 성공 → 03 설계<br>→ 04 코딩 → 05 정리</p><img src="docs/수업-흐름/s8-tutor.png" alt="학생의 코딩 화면과 튜터" style="width:100%;height:450px;object-fit:cover;object-position:top;margin-top:24px"></div><div><h3>강사</h3><p>문제 확정 → 기록·알림 확인<br>→ 학생별 피드백 → 자료 재구성</p><img src="docs/수업-흐름/t3-detail.png" alt="강사의 학생 상세 기록" style="width:100%;height:450px;object-fit:cover;object-position:top;margin-top:24px"></div></div></section>
+<section class="slide" aria-label="사용 테스트 피드백"><p class="kick">실사용 피드백 · 사용 테스트 3명 · 사용자 제공 내용</p><h2>써보니, 이 부분이 필요했습니다</h2><div id="feedback" class="deck-grid feedback-grid"></div><p class="deck-note">전달받은 의견을 주제별로 묶었습니다. 개별 발언자를 임의로 배정하지 않았습니다.</p></section>
+<section class="slide" aria-label="피드백 반영"><p class="kick">피드백 → 현재 코드에서 확인한 대응</p><h2>사용자가 보려는 정보를 앞에</h2><table class="deck-table"><thead><tr><th>요청</th><th>대응</th><th>상태</th></tr></thead><tbody id="fixes"></tbody></table><p class="deck-note">구현 확인은 현재 저장소 기준입니다. 실서비스 동작과 사용성 개선 효과는 별도 확인이 필요합니다.</p></section>
+<section class="slide" aria-label="코드형 미션"><p class="kick">이전 작업 내역에 제시된 시연 구성 · DB 삽입 여부는 이번 작업에서 미확인</p><h2>익숙한 문제를 수업의 맥락으로</h2><table class="deck-table"><thead><tr><th>시연 미션</th><th>기반 문제</th><th>확인할 반례</th></tr></thead><tbody id="missions"></tbody></table><p class="deck-note">프로그래머스 입문 문제의 학습 개념을 교실 상황으로 바꾼 시연안입니다.</p></section>
+<section class="slide" aria-label="생성과 튜터와 알림"><p class="kick">교사가 준비하고 · 학생이 판단하고 · 기록으로 다시 만납니다</p><h2>AI가 맡는 범위를 정했습니다</h2><div class="deck-grid"><article class="deck-card"><span class="tag">단계별 생성</span><h3>완성 전에 확인</h3><p>수업 내용 → 개념 → 이야기 → 문제. 생성 진행을 표시하고 강사가 확정합니다.</p></article><article class="deck-card"><span class="tag">튜터 가드레일</span><h3>문법은 설명</h3><p>미션과 무관한 예시로 문법을 알려주고, 미션의 풀이는 되묻습니다.</p></article><article class="deck-card"><span class="tag">강사 알림</span><h3>사실로 타이밍 전달</h3><p>성공 조건 변경, 에러 뒤 수정, 반복 질문을 모읍니다. 피드백은 강사가 씁니다.</p></article></div></section>
+<section class="slide" aria-label="나침반과 레벨 테스트"><p class="kick">학생 수준과 막힌 지점을 파악하고 싶다는 요청</p><h2>수준과 과정은 따로 살펴봅니다</h2><div class="deck-two"><div><h3>레벨 테스트 · 강사에게만</h3><ul><li>하·중·상 문제지와 문항별 응답 기록</li><li>강사는 학생별 레벨을 보고 난이도를 조정</li><li>학생에게 점수와 레벨을 표시하지 않음</li></ul></div><div><h3>나침반 · 과정의 네 방향</h3><div id="compass" style="width:200px;float:right"></div><p>북 이해 · 동 설계<br>남 구현 · 서 검증</p><p style="margin-top:24px">설계·코드·튜터 질문의 기록을 함께 보고, 강사가 다음 피드백을 정합니다.</p></div></div><p class="deck-note">알림은 관찰할 기록을 안내합니다. 막힌 원인이나 학생의 능력을 자동으로 단정하지 않습니다.</p></section>
+<section class="slide demo" aria-label="시연" id="demo">
+  <div class="cap">
+    <span class="k">지금 보는 것</span>
+    <span class="now" id="demo-now"></span>
+    <span class="cnt" id="demo-cnt"></span>
+    <span class="tools">
+      <button type="button" data-v="" aria-pressed="true">반반</button>
+      <button type="button" data-v="t" aria-pressed="false">강사 크게</button>
+      <button type="button" data-v="s" aria-pressed="false">학생 크게</button>
+      <button type="button" id="bk-btn" aria-pressed="false" title="B 키">비상 화면</button>
+    </span>
+  </div>
+  <div class="panes" id="panes">
+    <div class="pane" id="pane-t"><span class="who">강사</span><span class="bk">비상 화면</span><iframe name="kompas-teacher" title="강사 화면" data-src="auth.html"></iframe><img alt="강사 화면 갈무리"></div>
+    <div class="pane" id="pane-s"><span class="who">학생</span><span class="bk">비상 화면</span><iframe name="kompas-student" title="학생 화면" data-src="auth.html"></iframe><img alt="학생 화면 갈무리"></div>
+  </div>
+</section>
+<section class="slide" aria-label="사용 효과와 다음 과제"><p class="kick">실사용 결과 · 사용자 보고 사례</p><h2>문제 배부부터 피드백·자료 재구성까지</h2><div id="impact-cases" class="deck-two"></div><p id="impact-note" class="deck-note"></p><div class="deck-two"><div><h3>끝까지 지킨 것</h3><p>학생이 성공을 정의하고 판정합니다.<br>칭찬과 피드백은 강사가 씁니다.</p></div><div><h3>다음 과제 · 학습일지 초안</h3><p>수업 내용·학생 활동·질문 기록을 모아 초안을 만들고, 강사가 관찰과 피드백을 작성·확정합니다.</p><p class="deck-note">추가 요청 사항 · 현재 미구현</p></div></div></section>
+<section class="slide" aria-label="감사합니다" style="align-items:center;justify-content:center"><h1 style="font-size:160px">감사합니다</h1><p class="lead">시작은 대신해주고, 판단은 하나도 대신하지 않는다.</p><p class="deck-note"><a href="landing.html">KOMPAS 열기</a> · ← → 슬라이드 이동 · 시연 중 B 비상 화면</p></section>
+</div>
+<nav class="nav" aria-label="넘기기">
+  <button type="button" id="prev" aria-label="이전">←</button>
+  <span class="pg" id="pg"></span>
+  <button type="button" id="next" aria-label="다음">→</button>
+</nav>
+
+<script src="slide3-data.js"></script><script src="js/core/compass.js"></script><script>
+(function () {
+'use strict';
+var $ = function(s) {return document.querySelector(s);};
+function node(tag,text) {var e=document.createElement(tag);e.textContent=text;return e;}
+window.SLIDE3_FEEDBACK.forEach(function(f) {var card=node('article','');card.className='deck-card';card.appendChild(node('h3',f.title));card.appendChild(node('p',f.text));$('#feedback').appendChild(card);});
+function rows(id,data) {data.forEach(function(cells) {var tr=node('tr','');cells.forEach(function(v) {tr.appendChild(node('td',v));});$(id).appendChild(tr);});}
+rows('#fixes',window.SLIDE3_FIXES);rows('#missions',window.SLIDE3_MISSIONS);
+var impact=window.SLIDE3_IMPACT;
+impact.cases.forEach(function(item) {
+  var card=node('article','');card.appendChild(node('h3',item.label));
+  var times=node('div','');times.className='impact';
+  times.appendChild(node('strong',item.before+'분'));times.appendChild(node('span','→'));times.appendChild(node('strong',item.after+'분'));
+  card.appendChild(times);card.appendChild(node('p',(item.before-item.after)+'분 단축 · '+Math.round((item.before-item.after)/item.before*100)+'% 감소'));
+  $('#impact-cases').appendChild(card);
+});
+$('#impact-note').textContent=impact.note;
+$('#compass').innerHTML=window.CC.compass.svg(45,0.7);
+  /* ── 시연 ──────────────────────────────────────────── */
+  var IMG = 'docs/수업-흐름/';
+  var DEMO = [
+    /* t · s: docs/수업-흐름/ 그림, ty · sy: 비상 화면에서 그 그림의 몇 px 아래부터 보일지(그림 좌표) */
+    { now: '두 칸에 따로 로그인합니다 — 왼쪽 강사, 오른쪽 학생', t: 'a1-login', s: 'a1-login' },
+    { now: '학생: 내 교실에서 강사가 확정한 미션을 엽니다', t: 't2-students', s: 's3-missions', f: 's' },
+    { now: '01 문제 — 무엇을 해야 하는지만 읽습니다. 방법은 적혀 있지 않습니다', t: 't2-students', s: 's4-step1-problem', f: 's', sy: 200 },
+    { now: '02 성공 조건 — 함정이 섞인 보기에서 무엇이 성공인지 고르고 이유를 씁니다', t: 't2-students', s: 's5-step2-success', f: 's', sy: 300 },
+    { now: '03 설계 — 카드를 골라 순서를 정하고 이유 한 줄', t: 't2-students', s: 's6-step3-design', f: 's', sy: 350 },
+    { now: '04 코딩 — 튜터에게 묻습니다. 문법은 주고 풀이는 주지 않습니다', t: 't2-students', s: 's8-tutor', f: 's', sy: 500 },
+    { now: '04 반례 자료까지 돌리고, 결과를 학생이 직접 판정합니다', t: 't2-students', s: 's7-step4-code', f: 's', sy: 900 },
+    { now: '05 정리 — 자기 말로 한 문장', t: 't2-students', s: 's9-step5-wrap', f: 's', sy: 300 },
+    { now: '강사: 오른쪽에 칭찬 타이밍 알림 — 말은 강사가 합니다', t: 't8-finish-alert', s: 's9-step5-wrap', f: 't', sy: 300 },
+    { now: '강사: 학생 상세 — 나침반, 12칸, 튜터 질문', t: 't3-detail', s: 's9-step5-wrap', f: 't', ty: 380, sy: 300 },
+    { now: '강사가 한마디를 써서 보냅니다', t: 't3-detail', s: 's12-teacher-note', f: 't', ty: 1300 },
+    { now: '학생: 내 기록 — 누적 바늘 · 방위 · 선생님 한마디만', t: 't3-detail', s: 's11-my-compass', f: 's', ty: 1300 }
+  ];
+  var demo = $('#demo'), dk = 0, loaded = false;
+  function paintDemo() {
+    var s = DEMO[dk];
+    $('#demo-now').textContent = s.now;
+    $('#demo-cnt').textContent = (dk + 1) + ' / ' + DEMO.length;
+    place($('#pane-t img'), IMG + s.t + '.png', s.ty || 0);
+    place($('#pane-s img'), IMG + s.s + '.png', s.sy || 0);
+    $('#pane-t').classList.toggle('lit', s.f === 't');
+    $('#pane-s').classList.toggle('lit', s.f === 's');
+  }
+  /* 칸 너비에 맞춰 그림을 그리고 y px(그림 좌표) 아래부터 — 그림 끝을 넘겨 빈 곳이 보이지 않게 */
+  function place(img, src, y) {
+    img.dataset.y = y;
+    if (img.getAttribute('src') !== src) { img.onload = function () { shift(img); }; img.src = src; } else shift(img);
+  }
+  function shift(img) {
+    var pw = img.parentNode.clientWidth, ph = img.parentNode.clientHeight, nw = img.naturalWidth, nh = img.naturalHeight;
+    if (!nw || !pw) return;
+    var k = pw / nw, y = Math.max(0, Math.min(+img.dataset.y * k, nh * k - ph));
+    img.style.transform = 'translateY(' + -y + 'px)';
+  }
+  function reshift() { [].forEach.call(demo.querySelectorAll('.pane img'), shift); }
+  function loadFrames() {
+    if (loaded) return; loaded = true;
+    [].forEach.call(demo.querySelectorAll('iframe'), function (f) { f.src = f.dataset.src; });
+  }
+  [].forEach.call(demo.querySelectorAll('.tools button[data-v]'), function (b) {
+    b.addEventListener('click', function () {
+      $('#panes').className = 'panes' + (b.dataset.v ? ' ' + b.dataset.v : '');
+      [].forEach.call(demo.querySelectorAll('.tools button[data-v]'), function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      reshift();
+    });
+  });
+  function backup(on) {
+    on = on == null ? !demo.classList.contains('backup') : on;
+    demo.classList.toggle('backup', on);
+    reshift();
+    $('#bk-btn').setAttribute('aria-pressed', String(on));
+  }
+  $('#bk-btn').addEventListener('click', function () { backup(); });
+
+  /* ── 넘기기 ────────────────────────────────────────── */
+  var slides = [].slice.call(document.querySelectorAll('#stage > .slide'));
+  var cur = 0, sub = 0;
+  function steps(s) { return s === demo ? DEMO.length : 1; }
+  function show(i, k) {
+    cur = Math.max(0, Math.min(slides.length - 1, i));
+    var s = slides[cur];
+    sub = Math.max(0, Math.min(steps(s) - 1, k || 0));
+    slides.forEach(function (x) { x.classList.toggle('on', x === s); });
+    document.body.classList.toggle('full', s === demo);
+    if (s === demo) { loadFrames(); dk = sub; paintDemo(); }
+    $('#pg').textContent = (cur + 1) + ' / ' + slides.length;
+    $('#prev').disabled = cur === 0 && sub === 0;
+    $('#next').disabled = cur === slides.length - 1 && sub === steps(s) - 1;
+    try { history.replaceState(null, '', '#' + (cur + 1) + (sub ? '.' + (sub + 1) : '')); } catch (e) { /* file:// 등 */ }
+    fit();
+  }
+  function next() { if (sub < steps(slides[cur]) - 1) show(cur, sub + 1); else if (cur < slides.length - 1) show(cur + 1, 0); }
+  function prev() { if (sub > 0) show(cur, sub - 1); else if (cur > 0) show(cur - 1, steps(slides[cur - 1]) - 1); }
+  $('#next').addEventListener('click', next);
+  $('#prev').addEventListener('click', prev);
+  document.addEventListener('keydown', function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if ((e.key === 'b' || e.key === 'B') && slides[cur] === demo) backup();
+  });
+
+  /* 1920×1080 무대를 화면에 맞춘다 — 남는 쪽은 검은 띠 */
+  var stage = $('#stage');
+  function fit() {
+    if (document.body.classList.contains('full')) { stage.style.transform = ''; return; }
+    var k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'translate(' + (innerWidth - 1920 * k) / 2 + 'px,' + (innerHeight - 1080 * k) / 2 + 'px) scale(' + k + ')';
+  }
+  addEventListener('resize', function () { fit(); reshift(); });
+
+  function fromHash() {
+    var m = /^#(\d+)(?:\.(\d+))?$/.exec(location.hash);
+    show(m ? +m[1] - 1 : 0, m && m[2] ? +m[2] - 1 : 0);
+  }
+  addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
