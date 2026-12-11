@@ -18,6 +18,7 @@ from datetime import datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'api'))
 import _generate  # noqa: E402
+import _llm  # noqa: E402
 from _generate import GenerateError, _parse, generate  # noqa: E402
 from _review import make_mission  # noqa: E402
 from _schema import DESC  # noqa: E402
@@ -37,17 +38,13 @@ CASES = [  # (수업, 핵심, 기대 유형 — 참고용. 유형 선택은 LLM 
 
 
 def load_key():
-    if os.environ.get('PICKLE_API_KEY'):
-        return
-    for name in ('.env', '.env.local'):
-        path = os.path.join(ROOT, name)
-        if os.path.exists(path):
-            for line in open(path, encoding='utf-8'):
-                k, _, v = line.strip().partition('=')
-                if k == 'PICKLE_API_KEY' and v:
-                    os.environ['PICKLE_API_KEY'] = v.strip().strip('"\'')
-                    return
-    sys.exit('PICKLE_API_KEY 가 없습니다. 환경 변수나 저장소 루트 .env 에 넣어 주세요.')
+    for name in ('.env.local', '.env'):
+        _llm.load_env(os.path.join(ROOT, name))
+    key_env = _llm.provider().key_env
+    if not os.environ.get(key_env):
+        sys.exit(key_env + ' 가 없습니다. 환경 변수나 저장소 루트 .env.local 에 넣어 주세요.')
+    _generate.MODEL = _llm.model_name()
+    _generate.API_URL = _llm.provider().endpoint
 
 
 # HTTP 호출마다 시간·방식·결과를 남긴다 (_generate._post 를 감싼다)

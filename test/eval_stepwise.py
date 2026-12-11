@@ -29,6 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'api'))
 import _generate  # noqa: E402
 import _steps  # noqa: E402
+import _llm  # noqa: E402
 from _generate import GenerateError  # noqa: E402
 
 OUT = os.path.join(ROOT, '.superpowers', 'sdd', '2026-10-20-stepwise-generation', 'eval')
@@ -74,7 +75,7 @@ def real_post(body, key, timeout):
         raise Budget(f'예산 ${BUDGET} 에 닿기 전에 멈춤 (추정 ${spent():.3f})')
     end = time.monotonic() + timeout
     for attempt in (1, 2):
-        req = urllib.request.Request(_generate.API_URL, data=json.dumps(body).encode(), method='POST', headers={
+        req = urllib.request.Request(_llm.provider().endpoint, data=json.dumps(body).encode(), method='POST', headers={
             'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key})
         t0 = time.monotonic()
         try:
@@ -220,8 +221,9 @@ def main():
     if a.dry:
         _generate._post = fake_post
     else:
-        if not os.environ.get('PICKLE_API_KEY', '').strip():
-            sys.exit('키 없음 — PICKLE_API_KEY 환경변수가 없어 멈춘다 (파일에서 찾지 않는다).')
+        key_env = _llm.provider().key_env
+        if not os.environ.get(key_env, '').strip():
+            sys.exit('키 없음 — ' + key_env + ' 환경변수가 없어 멈춘다 (파일에서 찾지 않는다).')
         _generate._post = real_post
     TIMEOUT[0] = node(op='timeout')
     only = [c for c in a.only.split(',') if c] or list(_steps.CONCEPTS)

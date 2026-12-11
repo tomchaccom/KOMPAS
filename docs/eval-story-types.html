@@ -1,0 +1,998 @@
+<!doctype html><meta charset="utf-8"><title>유형별 문제 생성 결과</title>
+<style>body{font:16px/1.7 system-ui;max-width:1000px;margin:40px auto;padding:0 24px}
+article{border-top:1px solid #ccc;padding:20px 0}pre{white-space:pre-wrap;background:#f5f5f5;padding:12px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;border:1px solid #ddd;padding:8px}</style>
+<h1>유형별 문제 생성 결과</h1>
+<p>32/32개 평가. 모델: 소재·별도 풀이 openai/gpt-5.4-mini, 문제 생성 openai/gpt-5.4.</p>
+<p>생성 성공 30개 · 생성·실행 검사 통과 27개 · 검사 통과 및 별도 풀이 일치 25개.</p>
+<p>각 세부 유형에서 첫 제안 소재를 선택했습니다. 실행 검사는 로컬 Python에서 수행했습니다. 자동 검사 통과는 이야기의 자연스러움이나 세부 유형 적합성을 보장하지 않습니다. 이야기 평가는 아래 내용 검토 의견을 함께 읽어 주세요. 이전 프롬프트와 같은 문제로 비교한 실험은 아닙니다.</p>
+<table><tr><th>유형</th><th>제목</th><th>자동 확인</th><th>내용 검토</th></tr>
+<tr><td><a href="#string-1">문자열 · 나누기</a></td><td>급식 둘째 메뉴</td><td>통과·일치</td><td>적합: 급식표의 둘째 줄을 확인하는 짧은 장면이며, 항목이 없을 때의 출력도 적혀 있습니다.</td></tr>
+<tr><td><a href="#string-2">문자열 · 인덱스·자르기</a></td><td>버스 번호 끝자리</td><td>통과·일치</td><td>검토 필요: 문자열 인덱스에는 맞지만, 버스 번호의 마지막 글자가 왜 필요한지는 설명이 약합니다.</td></tr>
+<tr><td><a href="#string-3">문자열 · 찾기·바꾸기</a></td><td>급식 메뉴 찾기</td><td>통과·일치</td><td>적합: 급식표에서 김치가 들어간 메뉴를 찾습니다. 실제 코드가 find()를 쓰며 출력 구분자도 명확합니다.</td></tr>
+<tr><td><a href="#string-4">문자열 · 형식화</a></td><td>급식표 정리</td><td>통과·일치</td><td>검토 필요: 형식화와 실행 비교는 통과했습니다. 반찬이 없을 때 전체를 없음으로 표시하는지 반찬 칸만 없음인지 문장을 더 분명히 할 수 있습니다.</td></tr>
+<tr><td><a href="#list-1">리스트 · 조회·인덱스</a></td><td>버스 도착표</td><td>통과·일치</td><td>적합: 도착한 버스 기록에서 마지막 버스를 확인하는 간단한 장면입니다.</td></tr>
+<tr><td><a href="#list-2">리스트 · 삽입·삭제</a></td><td>시간표 정리</td><td>통과·일치</td><td>적합: 시간표 변경 사실과 바뀐 시간표의 특정 과목을 확인하는 요청이 연결됩니다.</td></tr>
+<tr><td><a href="#list-3">리스트 · 추가·수정</a></td><td>급식칸 목록</td><td>통과·일치</td><td>검토 필요: 새 메뉴를 추가한 직후 같은 새 메뉴로 마지막 칸을 바꾸므로 수정 연산이 의미 없이 중복됩니다.</td></tr>
+<tr><td><a href="#list-4">리스트 · 정렬·뒤집기</a></td><td>먹은 반찬 확인</td><td>통과·일치</td><td>적합: 마지막에 먹은 반찬부터 보여 달라는 요청과 뒤집는 코드가 맞으며 빈 결과도 정의했습니다.</td></tr>
+<tr><td><a href="#list-5">리스트 · 순회</a></td><td>급식 끼니 수</td><td>통과·일치</td><td>적합: 종류 수 대신 끼니 수를 물어 전체 항목을 세는 코드와 뜻이 일치합니다.</td></tr>
+<tr><td><a href="#tuple-1">튜플 · 조회·인덱스</a></td><td>버스 도착 확인</td><td>통과·일치</td><td>적합: 마지막 버스 확인은 자연스럽습니다. 입력 리스트를 모범 코드 안에서 튜플로 변환합니다.</td></tr>
+<tr><td><a href="#tuple-2">튜플 · 언패킹</a></td><td>버스표 시간 차</td><td>통과·일치</td><td>검토 필요: 두 값을 언패킹하는 유형에는 맞습니다. 530 같은 도착 시각 숫자의 단위가 불명확해 분 단위 표현이 필요합니다.</td></tr>
+<tr><td><a href="#dict-1">딕셔너리 · 조회·수정</a></td><td>도서관책 조회</td><td>확인 필요</td><td>검토 필요: 변경 전 상태와 변경 후 상태를 모두 출력하는지 불분명합니다. 별도 풀이가 두 줄을 출력해 모범 답안과 달랐습니다.</td></tr>
+<tr><td><a href="#dict-2">딕셔너리 · 추가·삭제</a></td><td>생성 실패</td><td>확인 필요</td><td>생성 실패: 소재 설명이 45자 제한을 넘어서 두 차례 제안 모두 거절됐습니다. 이전 생성 결과는 previous 기록에 보존했습니다.</td></tr>
+<tr><td><a href="#dict-3">딕셔너리 · 키·값 순회</a></td><td>급식 메뉴 확인</td><td>통과·일치</td><td>적합: 가격표에서 기준 금액 이상인 메뉴를 찾습니다. dict()와 items()를 실제로 사용하고 별도 풀이도 일치했습니다.</td></tr>
+<tr><td><a href="#dict-4">딕셔너리 · 키 확인</a></td><td>사물함 확인</td><td>통과·일치</td><td>적합: 사물함 번호로 열쇠 번호를 확인하며, 없는 번호의 처리도 명확합니다.</td></tr>
+<tr><td><a href="#set-1">집합 · 중복 제거</a></td><td>출석 인원 수</td><td>통과·일치</td><td>적합: 출석 명단에서 인원을 확인하는 장면으로 중복 제거와 연결됩니다.</td></tr>
+<tr><td><a href="#set-2">집합 · 집합 연산</a></td><td>동아리 중복 신청</td><td>통과·일치</td><td>검토 필요: 두 동아리 명단의 공통 이름을 찾는 상황은 자연스럽습니다. 여러 이름의 출력 순서는 요청에 더 명확히 적는 편이 좋습니다.</td></tr>
+<tr><td><a href="#set-3">집합 · 포함 확인</a></td><td>출석 확인</td><td>확인 필요</td><td>검사 제약: 포함 확인과 두 풀이 결과는 맞습니다. 첫 입력과 셋째 입력 모두 출석이 나와 기존 반례 검사에서 거절됐습니다.</td></tr>
+<tr><td><a href="#set-4">집합 · 추가·삭제</a></td><td>생성 실패</td><td>확인 필요</td><td>생성 실패: 목록·추가할 값·삭제할 값 세 가지를 만들거나 중첩 구조로 묶어 입력 제한을 두 번 위반했습니다.</td></tr>
+<tr><td><a href="#condition-1">조건문 · if·else</a></td><td>입장 확인</td><td>확인 필요</td><td>검사 제약: 140cm 이상 입장이라는 상황과 코드는 맞습니다. 145와 140 모두 입장 가능이어서 기존 반례 검사가 거절했습니다.</td></tr>
+<tr><td><a href="#condition-2">조건문 · 다중 조건</a></td><td>간식 할인 금액</td><td>통과·일치</td><td>적합: 3000원 이상이면 500원 할인이라는 단순한 기준과 지불 금액을 묻는 요청이 연결됩니다.</td></tr>
+<tr><td><a href="#condition-3">조건문 · 중첩 조건</a></td><td>우산 챙기기</td><td>통과·일치</td><td>검토 필요: 비가 오는지와 바람이 센지를 판단하는 장면은 이해됩니다. 두 조건 모두여야만 우산을 챙긴다는 규칙은 생활 감각과 다소 어긋납니다.</td></tr>
+<tr><td><a href="#loop-1">반복문 · for</a></td><td>간식비 합계</td><td>통과·일치</td><td>적합: 간식 가격을 합하는 짧은 생활 장면이며 실행과 별도 풀이가 일치했습니다.</td></tr>
+<tr><td><a href="#loop-2">반복문 · while</a></td><td>용돈통 모으기</td><td>통과·일치</td><td>적합: 모은 용돈이 목표에 도달하는 주 수를 확인하는 상황으로 while과 자연스럽게 연결됩니다.</td></tr>
+<tr><td><a href="#loop-3">반복문 · 중첩 반복</a></td><td>급식 등장 횟수</td><td>통과·일치</td><td>검토 필요: 메뉴별 횟수를 더하는 데 이름과 숫자를 모두 훑고 타입을 확인합니다. 중첩 반복을 사용하려고 코드가 복잡해진 사례입니다.</td></tr>
+<tr><td><a href="#loop-4">반복문 · 누적·세기</a></td><td>급식비 합계</td><td>통과·일치</td><td>적합: 급식비 합계라는 단순한 요청이며 누적 계산과 연결됩니다.</td></tr>
+<tr><td><a href="#function-1">함수 · 정의·호출</a></td><td>택배 요금 계산</td><td>통과·일치</td><td>적합: 무게에 따른 택배 요금 계산을 함수로 묶습니다. 기본 요금과 kg당 추가 금액이 드러납니다.</td></tr>
+<tr><td><a href="#function-2">함수 · 매개변수</a></td><td>배달비 계산</td><td>통과·일치</td><td>적합: 음식값과 거리 두 값으로 배달비를 포함한 금액을 계산하며 기준 금액과 거리가 설명돼 있습니다.</td></tr>
+<tr><td><a href="#function-3">함수 · 반환값</a></td><td>배달비 계산</td><td>통과·일치</td><td>적합: 주문 금액별 배달비 규칙을 짧게 설명하고 함수의 반환값으로 계산합니다.</td></tr>
+<tr><td><a href="#basic-1">기초 문법 · 변수·자료형</a></td><td>수행평가 결과</td><td>통과·일치</td><td>검토 필요: 통과 점수 확인은 자연스럽지만, 변수·자료형보다 조건문 연습에 가깝습니다.</td></tr>
+<tr><td><a href="#basic-2">기초 문법 · 입력·출력</a></td><td>급식표 읽기</td><td>확인 필요</td><td>검토 필요: 입력의 어느 항목이 밥·반찬·국인지 충분히 정의되지 않아 별도 풀이와 결과가 달랐습니다.</td></tr>
+<tr><td><a href="#basic-3">기초 문법 · 연산자</a></td><td>키 확인</td><td>확인 필요</td><td>검사 제약: 키 제한 문제 자체는 자연스럽습니다. 첫 입력과 셋째 입력 모두 통과가 나와 기존 반례 검사에서 거절했습니다.</td></tr>
+</table>
+<article id="string-1"><h2>문자열 · 나누기</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 14.45초</p>
+<p><b>내용 검토:</b> 적합: 급식표의 둘째 줄을 확인하는 짧은 장면이며, 항목이 없을 때의 출력도 적혀 있습니다.</p>
+<h3>급식 둘째 메뉴</h3><p>오늘 급식 메뉴가 줄바꿈으로 적혀 있어요.</p><p><b>둘째 줄 메뉴를 보여 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>메뉴 세 줄</td><td><code>&#x27;밥\n미역국\n김치&#x27;</code></td><td>미역국</td></tr>
+<tr><td>메뉴 두 줄</td><td><code>&#x27;우유\n식빵&#x27;</code></td><td>식빵</td></tr>
+<tr><td>메뉴 한 줄</td><td><code>&#x27;카레라이스&#x27;</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;\\n&#x27;)\nif len(parts) &gt;= 2:\n    answer = parts[1]\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;lines = data.split(&#x27;\\n&#x27;)\nif len(lines) &gt;= 2:\n    print(lines[1])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;미역국\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;식빵\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="string-2"><h2>문자열 · 인덱스·자르기</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 9.15초</p>
+<p><b>내용 검토:</b> 검토 필요: 문자열 인덱스에는 맞지만, 버스 번호의 마지막 글자가 왜 필요한지는 설명이 약합니다.</p>
+<h3>버스 번호 끝자리</h3><p>도착한 버스 번호가 문자열로 적혀 있어요.</p><p><b>버스 번호의 마지막 글자를 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>두 자리 번호</td><td><code>&#x27;72&#x27;</code></td><td>2</td></tr>
+<tr><td>영문이 섞인 번호</td><td><code>&#x27;M6410&#x27;</code></td><td>0</td></tr>
+<tr><td>한 글자 번호</td><td><code>&#x27;8&#x27;</code></td><td>8</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;answer = data[-1]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[-1])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;2\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;8\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="string-3"><h2>문자열 · 찾기·바꾸기</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 17.23초</p>
+<p><b>내용 검토:</b> 적합: 급식표에서 김치가 들어간 메뉴를 찾습니다. 실제 코드가 find()를 쓰며 출력 구분자도 명확합니다.</p>
+<h3>급식 메뉴 찾기</h3><p>오늘 급식 메뉴가 쉼표로 이어져 있어요.</p><p><b>메뉴들 중에서 김치가 들어간 이름을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>김치 두 개</td><td><code>&#x27;볶음밥,김치찌개,계란말이,열무김치,우유&#x27;</code></td><td>김치찌개,열무김치</td></tr>
+<tr><td>김치 한 개</td><td><code>&#x27;된장국,제육볶음,배추김치,사과&#x27;</code></td><td>배추김치</td></tr>
+<tr><td>빈 메뉴판</td><td><code>&#x27;&#x27;</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;items = data.split(&#x27;,&#x27;)\nfound = &#x27;&#x27;\nfor menu in items:\n    if menu != &#x27;&#x27; and menu.find(&#x27;김치&#x27;) != -1:\n        if found == &#x27;&#x27;:\n            found = menu\n        else:\n            found = found + &#x27;,&#x27; + menu\nif found == &#x27;&#x27;:\n    found = &#x27;없음&#x27;\nprint(found)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;items = data.split(&#x27;,&#x27;) if data else []\nresult = [item for item in items if &#x27;김치&#x27; in item]\nprint(&#x27;,&#x27;.join(result) if result else &#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;김치찌개,열무김치\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;배추김치\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="string-4"><h2>문자열 · 형식화</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 15.19초</p>
+<p><b>내용 검토:</b> 검토 필요: 형식화와 실행 비교는 통과했습니다. 반찬이 없을 때 전체를 없음으로 표시하는지 반찬 칸만 없음인지 문장을 더 분명히 할 수 있습니다.</p>
+<h3>급식표 정리</h3><p>오늘 급식표에 밥과 반찬 이름이 쉼표로 붙어 있어요.</p><p><b>`밥: 이름 / 반찬: 이름` 형식으로 보여 주고, 반찬이 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>기본 급식</td><td><code>&#x27;잡곡밥,미역국&#x27;</code></td><td>밥: 잡곡밥 / 반찬: 미역국</td></tr>
+<tr><td>다른 메뉴</td><td><code>&#x27;볶음밥,계란말이&#x27;</code></td><td>밥: 볶음밥 / 반찬: 계란말이</td></tr>
+<tr><td>한 가지만 적힘</td><td><code>&#x27;카레라이스&#x27;</code></td><td>밥: 카레라이스 / 반찬: 없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nrice = parts[0]\nside = parts[1] if len(parts) &gt; 1 else &#x27;없음&#x27;\nprint(f\&quot;밥: {rice} / 반찬: {side}\&quot;)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nrice = parts[0]\ndish = parts[1] if len(parts) &gt; 1 and parts[1] else &#x27;없음&#x27;\nprint(f&#x27;밥: {rice} / 반찬: {dish}&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;밥: 잡곡밥 / 반찬: 미역국\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;밥: 볶음밥 / 반찬: 계란말이\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;밥: 카레라이스 / 반찬: 없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="list-1"><h2>리스트 · 조회·인덱스</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 9.26초</p>
+<p><b>내용 검토:</b> 적합: 도착한 버스 기록에서 마지막 버스를 확인하는 간단한 장면입니다.</p>
+<h3>버스 도착표</h3><p>정류장에 도착한 버스 번호가 순서대로 적혀 있어요.</p><p><b>마지막에 도착한 버스 번호를 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>세 대 도착</td><td><code>[&#x27;12&#x27;,&#x27;341&#x27;,&#x27;7&#x27;]</code></td><td>7</td></tr>
+<tr><td>두 대 도착</td><td><code>[&#x27;88&#x27;,&#x27;15&#x27;]</code></td><td>15</td></tr>
+<tr><td>한 대 도착</td><td><code>[&#x27;503&#x27;]</code></td><td>503</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;answer = data[-1]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[-1])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;7\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;15\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;503\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="list-2"><h2>리스트 · 삽입·삭제</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 23.48초</p>
+<p><b>내용 검토:</b> 적합: 시간표 변경 사실과 바뀐 시간표의 특정 과목을 확인하는 요청이 연결됩니다.</p>
+<h3>시간표 정리</h3><p>오늘 시간표가 적혀 있어요. 새 과목은 2번째 자리에 들어가고, 맨 끝 과목은 빠졌어요.</p><p><b>바뀐 시간표에서 3번째 과목을 알려 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>보통 시간표</td><td><code>[&#x27;국어&#x27;, &#x27;수학&#x27;, &#x27;과학&#x27;, &#x27;음악&#x27;]</code></td><td>수학</td></tr>
+<tr><td>다른 시간표</td><td><code>[&#x27;영어&#x27;, &#x27;사회&#x27;, &#x27;체육&#x27;, &#x27;미술&#x27;, &#x27;도덕&#x27;]</code></td><td>사회</td></tr>
+<tr><td>한 과목 시간표</td><td><code>[&#x27;실과&#x27;]</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;data.insert(1, &#x27;정보&#x27;)\ndata.pop()\nif len(data) &gt;= 3:\n    answer = data[2]\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;subjects = data[:]\nsubjects.insert(1, &#x27;새 과목&#x27;)\nif subjects:\n    subjects.pop()\nif len(subjects) &gt;= 3:\n    print(subjects[2])\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;수학\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;사회\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="list-3"><h2>리스트 · 추가·수정</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 11.5초</p>
+<p><b>내용 검토:</b> 검토 필요: 새 메뉴를 추가한 직후 같은 새 메뉴로 마지막 칸을 바꾸므로 수정 연산이 의미 없이 중복됩니다.</p>
+<h3>급식칸 목록</h3><p>급식 메뉴 목록이 순서대로 적혀 있고, 오늘 먹을 반찬은 맨 뒤에 더한 다음 마지막 칸을 새 메뉴로 바꿔 적어요.</p><p><b>바꾼 뒤 메뉴 목록을 그대로 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>반찬 두 개</td><td><code>{&#x27;목록&#x27;:[&#x27;밥&#x27;,&#x27;국&#x27;],&#x27;새것&#x27;:&#x27;김치&#x27;}</code></td><td>[&#x27;밥&#x27;, &#x27;국&#x27;, &#x27;김치&#x27;]</td></tr>
+<tr><td>반찬 세 개</td><td><code>{&#x27;목록&#x27;:[&#x27;밥&#x27;,&#x27;국&#x27;,&#x27;계란말이&#x27;],&#x27;새것&#x27;:&#x27;오이무침&#x27;}</code></td><td>[&#x27;밥&#x27;, &#x27;국&#x27;, &#x27;계란말이&#x27;, &#x27;오이무침&#x27;]</td></tr>
+<tr><td>빈 목록</td><td><code>{&#x27;목록&#x27;:[],&#x27;새것&#x27;:&#x27;깍두기&#x27;}</code></td><td>[&#x27;깍두기&#x27;]</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;menu = data[&#x27;목록&#x27;]\nmenu.append(data[&#x27;새것&#x27;])\nmenu[-1] = data[&#x27;새것&#x27;]\nprint(menu)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;lst = data[&#x27;목록&#x27;]\nlst.append(data[&#x27;새것&#x27;])\nprint(lst)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;[&#x27;밥&#x27;, &#x27;국&#x27;, &#x27;김치&#x27;]\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;[&#x27;밥&#x27;, &#x27;국&#x27;, &#x27;계란말이&#x27;, &#x27;오이무침&#x27;]\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;[&#x27;깍두기&#x27;]\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="list-4"><h2>리스트 · 정렬·뒤집기</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 17.45초</p>
+<p><b>내용 검토:</b> 적합: 마지막에 먹은 반찬부터 보여 달라는 요청과 뒤집는 코드가 맞으며 빈 결과도 정의했습니다.</p>
+<h3>먹은 반찬 확인</h3><p>오늘 먹은 반찬 이름이 순서대로 적혀 있어요.</p><p><b>마지막에 먹은 것부터 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>반찬 세 가지</td><td><code>[&#x27;콩나물&#x27;,&#x27;계란말이&#x27;,&#x27;멸치볶음&#x27;]</code></td><td>멸치볶음,계란말이,콩나물</td></tr>
+<tr><td>반찬 두 가지</td><td><code>[&#x27;오이무침&#x27;,&#x27;김치&#x27;]</code></td><td>김치,오이무침</td></tr>
+<tr><td>빈 접시</td><td><code>[]</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;result = &#x27;&#x27;\nfor i in range(len(data) - 1, -1, -1):\n    if result != &#x27;&#x27;:\n        result += &#x27;,&#x27;\n    result += data[i]\nif result == &#x27;&#x27;:\n    result = &#x27;없음&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data:\n    print(&#x27;,&#x27;.join(data[::-1]))\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;멸치볶음,계란말이,콩나물\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;김치,오이무침\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="list-5"><h2>리스트 · 순회</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 11.08초</p>
+<p><b>내용 검토:</b> 적합: 종류 수 대신 끼니 수를 물어 전체 항목을 세는 코드와 뜻이 일치합니다.</p>
+<h3>급식 끼니 수</h3><p>이번 주 급식 메뉴가 순서대로 적혀 있어요.</p><p><b>급식이 모두 몇 끼인지 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>닷새 메뉴</td><td><code>[&#x27;카레라이스&#x27;, &#x27;잔치국수&#x27;, &#x27;불고기&#x27;, &#x27;비빔밥&#x27;, &#x27;짜장밥&#x27;]</code></td><td>5</td></tr>
+<tr><td>사흘 메뉴</td><td><code>[&#x27;김밥볶음밥&#x27;, &#x27;어묵국&#x27;, &#x27;돈가스&#x27;]</code></td><td>3</td></tr>
+<tr><td>빈 목록</td><td><code>[]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;count = 0\nfor menu in data:\n    count += 1\nprint(count)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(len(data))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;5\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="tuple-1"><h2>튜플 · 조회·인덱스</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.07초</p>
+<p><b>내용 검토:</b> 적합: 마지막 버스 확인은 자연스럽습니다. 입력 리스트를 모범 코드 안에서 튜플로 변환합니다.</p>
+<h3>버스 도착 확인</h3><p>정류장에 도착한 버스 번호가 순서대로 적혀 있어요.</p><p><b>마지막에 도착한 버스 번호를 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>세 대 도착</td><td><code>[&#x27;201&#x27;, &#x27;341&#x27;, &#x27;110&#x27;]</code></td><td>110</td></tr>
+<tr><td>네 대 도착</td><td><code>[&#x27;7&#x27;, &#x27;22&#x27;, &#x27;55&#x27;, &#x27;81&#x27;]</code></td><td>81</td></tr>
+<tr><td>한 대 도착</td><td><code>[&#x27;900&#x27;]</code></td><td>900</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;buses = tuple(data)\nanswer = buses[-1]\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(data[-1])&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;110\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;81\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;900\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="tuple-2"><h2>튜플 · 언패킹</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 16.15초</p>
+<p><b>내용 검토:</b> 검토 필요: 두 값을 언패킹하는 유형에는 맞습니다. 530 같은 도착 시각 숫자의 단위가 불명확해 분 단위 표현이 필요합니다.</p>
+<h3>버스표 시간 차</h3><p>버스표에 두 버스의 도착 시각이 적혀 있어요.</p><p><b>두 버스 도착 시각의 차를 분으로 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>아침 표</td><td><code>[530, 545]</code></td><td>15</td></tr>
+<tr><td>하교 표</td><td><code>[910, 950]</code></td><td>40</td></tr>
+<tr><td>같은 시각</td><td><code>[720, 720]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;a, b = tuple(data[:])\nprint(b - a)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;a, b = data\nah, am = divmod(a, 100)\nbh, bm = divmod(b, 100)\nprint(abs((ah * 60 + am) - (bh * 60 + bm)))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;15\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;40\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="dict-1"><h2>딕셔너리 · 조회·수정</h2>
+<p>생성·실행: 통과 · 별도 풀이: 미확인 또는 불일치 · 13.0초</p>
+<p><b>내용 검토:</b> 검토 필요: 변경 전 상태와 변경 후 상태를 모두 출력하는지 불분명합니다. 별도 풀이가 두 줄을 출력해 모범 답안과 달랐습니다.</p>
+<h3>도서관책 조회</h3><p>책 이름과 대출 가능 여부가 적힌 목록이 가나다순으로 있어요.</p><p><b>찾는 책의 번호와 상태를 보여 주고, 대출 가능이면 대출중으로 바꿔 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>가운데 책</td><td><code>{&#x27;표&#x27;: [[&#x27;가방&#x27;,&#x27;대출중&#x27;], [&#x27;나무&#x27;,&#x27;대출가능&#x27;], [&#x27;다리&#x27;,&#x27;대출중&#x27;]], &#x27;찾을 것&#x27;: &#x27;나무&#x27;}</code></td><td>2 대출중</td></tr>
+<tr><td>첫 책</td><td><code>{&#x27;표&#x27;: [[&#x27;가방&#x27;,&#x27;대출가능&#x27;], [&#x27;나무&#x27;,&#x27;대출중&#x27;], [&#x27;다리&#x27;,&#x27;대출가능&#x27;]], &#x27;찾을 것&#x27;: &#x27;가방&#x27;}</code></td><td>1 대출중</td></tr>
+<tr><td>마지막 책</td><td><code>{&#x27;표&#x27;: [[&#x27;가방&#x27;,&#x27;대출가능&#x27;], [&#x27;나무&#x27;,&#x27;대출중&#x27;], [&#x27;다리&#x27;,&#x27;대출가능&#x27;]], &#x27;찾을 것&#x27;: &#x27;다리&#x27;}</code></td><td>3 대출중</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;books = {}\nindex = 0\nfor item in data[&#x27;표&#x27;]:\n    index += 1\n    books[item[0]] = [index, item[1]]\n\nname = data[&#x27;찾을 것&#x27;]\nif books[name][1] == &#x27;대출가능&#x27;:\n    books[name][1] = &#x27;대출중&#x27;\n\nresult = str(books[name][0]) + &#x27; &#x27; + books[name][1]\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;books = data[&#x27;표&#x27;]\ntarget = data[&#x27;찾을 것&#x27;]\nfor i, (name, status) in enumerate(books, start=1):\n    if name == target:\n        print(i, status)\n        if status == &#x27;대출가능&#x27;:\n            print(i, &#x27;대출중&#x27;)\n        break&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;2 대출가능\n2 대출중\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;1 대출가능\n1 대출중\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3 대출가능\n3 대출중\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: false
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="dict-2"><h2>딕셔너리 · 추가·삭제</h2>
+<p>생성·실행: 실패 · 별도 풀이: 미확인 또는 불일치 · 6.9초</p>
+<p><b>내용 검토:</b> 생성 실패: 소재 설명이 45자 제한을 넘어서 두 차례 제안 모두 거절됐습니다. 이전 생성 결과는 previous 기록에 보존했습니다.</p>
+<pre>{&quot;error&quot;: &quot;예시를 만들지 못했어요. 다시 해 주세요.&quot;, &quot;reasons&quot;: {&quot;examples&quot;: [&quot;반장투표: 상황이 45자를 넘음&quot;, &quot;급식기록: 상황이 45자를 넘음&quot;, &quot;도서대여: 상황이 45자를 넘음&quot;, &quot;운동부명단: 상황이 45자를 넘음&quot;, &quot;교실물품: 상황이 45자를 넘음&quot;, &quot;우표정리: 상황이 45자를 넘음&quot;, &quot;분실물표: 상황이 45자를 넘음&quot;, &quot;알람목록: 상황이 45자를 넘음&quot;]}}</pre>
+</article>
+<article id="dict-3"><h2>딕셔너리 · 키·값 순회</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 11.95초</p>
+<p><b>내용 검토:</b> 적합: 가격표에서 기준 금액 이상인 메뉴를 찾습니다. dict()와 items()를 실제로 사용하고 별도 풀이도 일치했습니다.</p>
+<h3>급식 메뉴 확인</h3><p>오늘 급식 이름과 가격이 적혀 있어요.</p><p><b>가격이 3000원 이상인 메뉴 이름을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>두 메뉴 해당</td><td><code>[[&#x27;라면&#x27;,3500],[&#x27;김밥&#x27;,2800],[&#x27;우동&#x27;,3000]]</code></td><td>라면,우동</td></tr>
+<tr><td>하나만 해당</td><td><code>[[&#x27;떡볶이&#x27;,2500],[&#x27;카레&#x27;,3200],[&#x27;주스&#x27;,1000]]</code></td><td>카레</td></tr>
+<tr><td>같은 값만</td><td><code>[[&#x27;밥&#x27;,3000],[&#x27;국&#x27;,3000],[&#x27;김치&#x27;,500]]</code></td><td>밥,국</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;menu = dict(data)\nresult = []\nfor name, price in menu.items():\n    if price &gt;= 3000:\n        result.append(name)\nif result:\n    answer = &#x27;,&#x27;.join(result)\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;names = []\nfor item in data:\n    if item[1] &gt;= 3000:\n        names.append(item[0])\n\nif names:\n    print(&#x27;,&#x27;.join(names))\nelse:\n    print(&#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;라면,우동\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;카레\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;밥,국\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="dict-4"><h2>딕셔너리 · 키 확인</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.59초</p>
+<p><b>내용 검토:</b> 적합: 사물함 번호로 열쇠 번호를 확인하며, 없는 번호의 처리도 명확합니다.</p>
+<h3>사물함 확인</h3><p>사물함 번호와 열쇠 번호가 짝으로 적혀 있어요.</p><p><b>내 번호가 있으면 열쇠 번호를, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>가운데 번호</td><td><code>{&#x27;목록&#x27;: [[101, 12], [102, 15], [103, 9]], &#x27;번호&#x27;: 102}</code></td><td>15</td></tr>
+<tr><td>마지막 번호</td><td><code>{&#x27;목록&#x27;: [[201, 3], [202, 8], [203, 14]], &#x27;번호&#x27;: 203}</code></td><td>14</td></tr>
+<tr><td>없는 번호</td><td><code>{&#x27;목록&#x27;: [[301, 7], [302, 11]], &#x27;번호&#x27;: 303}</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;d = dict(data[&#x27;목록&#x27;])\nif data[&#x27;번호&#x27;] in d:\n    result = d[data[&#x27;번호&#x27;]]\nelse:\n    result = &#x27;없음&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;pairs = data[&#x27;목록&#x27;]\nnum = data[&#x27;번호&#x27;]\nans = &#x27;없음&#x27;\nfor n, key in pairs:\n    if n == num:\n        ans = key\n        break\nprint(ans)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;15\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;14\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="set-1"><h2>집합 · 중복 제거</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 18.45초</p>
+<p><b>내용 검토:</b> 적합: 출석 명단에서 인원을 확인하는 장면으로 중복 제거와 연결됩니다.</p>
+<h3>출석 인원 수</h3><p>동아리 출석 명단이 두 줄로 적혀 있어요.</p><p><b>출석한 사람이 모두 몇 명인지 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>몇 명 겹침</td><td><code>[&#x27;민준&#x27;,&#x27;서연&#x27;,&#x27;하준&#x27;,&#x27;서연&#x27;,&#x27;지우&#x27;,&#x27;민준&#x27;]</code></td><td>4</td></tr>
+<tr><td>모두 다름</td><td><code>[&#x27;도윤&#x27;,&#x27;하은&#x27;,&#x27;시우&#x27;,&#x27;유진&#x27;]</code></td><td>4</td></tr>
+<tr><td>빈 명단</td><td><code>[]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;names = set(data)\nanswer = len(names)\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;seen = []\nfor name in data:\n    if name not in seen:\n        seen.append(name)\nprint(len(seen))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;4\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;4\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="set-2"><h2>집합 · 집합 연산</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 15.14초</p>
+<p><b>내용 검토:</b> 검토 필요: 두 동아리 명단의 공통 이름을 찾는 상황은 자연스럽습니다. 여러 이름의 출력 순서는 요청에 더 명확히 적는 편이 좋습니다.</p>
+<h3>동아리 중복 신청</h3><p>과학부 신청 명단과 축구부 신청 명단이 적혀 있어요.</p><p><b>두 명단에 모두 있는 이름을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>겹치는 이름 둘</td><td><code>{&#x27;과학부&#x27;:[&#x27;민준&#x27;,&#x27;서연&#x27;,&#x27;도윤&#x27;],&#x27;축구부&#x27;:[&#x27;서연&#x27;,&#x27;하준&#x27;,&#x27;민준&#x27;]}</code></td><td>민준,서연</td></tr>
+<tr><td>겹치는 이름 하나</td><td><code>{&#x27;과학부&#x27;:[&#x27;지우&#x27;,&#x27;하율&#x27;],&#x27;축구부&#x27;:[&#x27;하율&#x27;,&#x27;시우&#x27;]}</code></td><td>하율</td></tr>
+<tr><td>겹치는 이름 없음</td><td><code>{&#x27;과학부&#x27;:[&#x27;연우&#x27;],&#x27;축구부&#x27;:[&#x27;민서&#x27;]}</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;a = set(data[&#x27;과학부&#x27;])\nb = set(data[&#x27;축구부&#x27;])\nsame = sorted(a &amp; b)\nif same:\n    answer = &#x27;,&#x27;.join(same)\nelse:\n    answer = &#x27;없음&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;s1 = set(data[&#x27;과학부&#x27;])\ns2 = set(data[&#x27;축구부&#x27;])\ncommon = sorted(s1 &amp; s2)\nprint(&#x27;,&#x27;.join(common) if common else &#x27;없음&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;민준,서연\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;하율\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="set-3"><h2>집합 · 포함 확인</h2>
+<p>생성·실행: 실패 · 별도 풀이: 일치 · 17.32초</p>
+<p><b>내용 검토:</b> 검사 제약: 포함 확인과 두 풀이 결과는 맞습니다. 첫 입력과 셋째 입력 모두 출석이 나와 기존 반례 검사에서 거절됐습니다.</p>
+<h3>출석 확인</h3><p>반 명단과 확인할 이름이 있어요.</p><p><b>그 이름이 명단에 있으면 출석, 없으면 결석이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>여러 이름</td><td><code>{&#x27;명단&#x27;: [&#x27;민준&#x27;, &#x27;서연&#x27;, &#x27;하준&#x27;, &#x27;지우&#x27;], &#x27;이름&#x27;: &#x27;서연&#x27;}</code></td><td>출석</td></tr>
+<tr><td>같은 수의 다른 이름</td><td><code>{&#x27;명단&#x27;: [&#x27;도윤&#x27;, &#x27;유나&#x27;, &#x27;시우&#x27;, &#x27;하린&#x27;], &#x27;이름&#x27;: &#x27;예준&#x27;}</code></td><td>결석</td></tr>
+<tr><td>한 사람 명단</td><td><code>{&#x27;명단&#x27;: [&#x27;수아&#x27;], &#x27;이름&#x27;: &#x27;수아&#x27;}</code></td><td>출석</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;names = set(data[&#x27;명단&#x27;])\nname = data[&#x27;이름&#x27;]\nresult = &#x27;출석&#x27; if name in names else &#x27;결석&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data[&#x27;이름&#x27;] in data[&#x27;명단&#x27;]:\n    print(&#x27;출석&#x27;)\nelse:\n    print(&#x27;결석&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;출석\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;결석\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;출석\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: [
+    {
+      &quot;code&quot;: &quot;counter-same&quot;,
+      &quot;msg&quot;: &quot;반례의 결과가 첫 자료의 결과와 같아요.&quot;
+    }
+  ]
+}</pre></details>
+</article>
+<article id="set-4"><h2>집합 · 추가·삭제</h2>
+<p>생성·실행: 실패 · 별도 풀이: 미확인 또는 불일치 · 14.69초</p>
+<p><b>내용 검토:</b> 생성 실패: 목록·추가할 값·삭제할 값 세 가지를 만들거나 중첩 구조로 묶어 입력 제한을 두 번 위반했습니다.</p>
+<pre>{&quot;error&quot;: &quot;문제를 만들지 못했어요. 다시 만들어 주세요.&quot;, &quot;reasons&quot;: {&quot;draft&quot;: [&quot;d01: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d02: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;, &quot;d03: 입력은 리스트 하나 또는 값 최대 두 개예요 — 딕셔너리는 키 두 개까지, 중첩 없이 써 주세요&quot;]}}</pre>
+<details><summary>검사에서 거절된 AI 초안</summary><pre>{&quot;title&quot;:&quot;도서반 명단&quot;,&quot;situation&quot;:&quot;도서반 명단에 적힌 이름들과 바꿀 이름이 적혀 있어요.&quot;,&quot;brief&quot;:&quot;바뀐 명단의 인원 수를 알려 주세요.&quot;,&quot;inputs&quot;:[{&quot;name&quot;:&quot;보통 명단&quot;,&quot;v&quot;:&quot;[[&#x27;민지&#x27;,&#x27;서준&#x27;,&#x27;하린&#x27;],[&#x27;유나&#x27;,&#x27;서준&#x27;]]&quot;},{&quot;name&quot;:&quot;같은 이름 추가&quot;,&quot;v&quot;:&quot;[[&#x27;민지&#x27;,&#x27;서준&#x27;,&#x27;하린&#x27;],[&#x27;민지&#x27;,&#x27;하린&#x27;]]&quot;},{&quot;name&quot;:&quot;없는 이름 빼기&quot;,&quot;v&quot;:&quot;[[&#x27;민지&#x27;],[&#x27;민지&#x27;,&#x27;유나&#x27;]]&quot;}],&quot;axis&quot;:&quot;boundary&quot;,&quot;cards&quot;:[{&quot;label&quot;:&quot;명단 집합 만들기&quot;,&quot;decoy&quot;:false},{&quot;label&quot;:&quot;이름 넣기&quot;,&quot;decoy&quot;:false},{&quot;label&quot;:&quot;이름 빼기&quot;,&quot;decoy&quot;:false},{&quot;label&quot;:&quot;인원 수 세기&quot;,&quot;decoy&quot;:false},{&quot;label&quot;:&quot;이름 순서 바꾸기&quot;,&quot;decoy&quot;:true}],&quot;success&quot;:&quot;바뀐 명단의 인원 수가 나오면 성공&quot;,&quot;solution&quot;:&quot;members = set(data[0])\nmembers.add(data[1][0])\nmembers.discard(data[1][1])\nprint(len(members))&quot;}</pre></details>
+</article>
+<article id="condition-1"><h2>조건문 · if·else</h2>
+<p>생성·실행: 실패 · 별도 풀이: 일치 · 16.34초</p>
+<p><b>내용 검토:</b> 검사 제약: 140cm 이상 입장이라는 상황과 코드는 맞습니다. 145와 140 모두 입장 가능이어서 기존 반례 검사가 거절했습니다.</p>
+<h3>입장 확인</h3><p>놀이기구 표지판에 140cm 이상이면 입장 가능, 아니면 입장 불가라고 적혀 있어요.</p><p><b>입장 가능인지 입장 불가인지 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>조금 큰 키</td><td><code>145</code></td><td>입장 가능</td></tr>
+<tr><td>많이 작은 키</td><td><code>132</code></td><td>입장 불가</td></tr>
+<tr><td>기준 키</td><td><code>140</code></td><td>입장 가능</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;if data &gt;= 140:\n    result = &#x27;입장 가능&#x27;\nelse:\n    result = &#x27;입장 불가&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(&#x27;입장 가능&#x27; if data &gt;= 140 else &#x27;입장 불가&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;입장 가능\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;입장 불가\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;입장 가능\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: [
+    {
+      &quot;code&quot;: &quot;counter-same&quot;,
+      &quot;msg&quot;: &quot;반례의 결과가 첫 자료의 결과와 같아요.&quot;
+    }
+  ]
+}</pre></details>
+</article>
+<article id="condition-2"><h2>조건문 · 다중 조건</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.18초</p>
+<p><b>내용 검토:</b> 적합: 3000원 이상이면 500원 할인이라는 단순한 기준과 지불 금액을 묻는 요청이 연결됩니다.</p>
+<h3>간식 할인 금액</h3><p>간식은 3000원 이상이면 500원 할인되고, 아니면 할인이 없어요.</p><p><b>내야 할 금액을 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>과자 두 개</td><td><code>[1200, 2500]</code></td><td>3200</td></tr>
+<tr><td>음료와 빵</td><td><code>[1800, 900]</code></td><td>2700</td></tr>
+<tr><td>한 개 간식</td><td><code>[3000]</code></td><td>2500</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;total = 0\nfor price in data:\n    total += price\nif total &gt;= 3000:\n    result = total - 500\nelse:\n    result = total\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = sum(data)\nif total &gt;= 3000:\n    total -= 500\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3200\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2700\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;2500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="condition-3"><h2>조건문 · 중첩 조건</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.46초</p>
+<p><b>내용 검토:</b> 검토 필요: 비가 오는지와 바람이 센지를 판단하는 장면은 이해됩니다. 두 조건 모두여야만 우산을 챙긴다는 규칙은 생활 감각과 다소 어긋납니다.</p>
+<h3>우산 챙기기</h3><p>비가 오는지와 바람이 센지가 적혀 있어요.</p><p><b>비가 오고 바람도 세면 챙김, 아니면 안 챙김이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>비와 강풍</td><td><code>{&#x27;비&#x27;: True, &#x27;바람셈&#x27;: True}</code></td><td>챙김</td></tr>
+<tr><td>맑고 강풍</td><td><code>{&#x27;비&#x27;: False, &#x27;바람셈&#x27;: True}</code></td><td>안 챙김</td></tr>
+<tr><td>비만 옴</td><td><code>{&#x27;비&#x27;: True, &#x27;바람셈&#x27;: False}</code></td><td>안 챙김</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;if data[&#x27;비&#x27;]:\n    if data[&#x27;바람셈&#x27;]:\n        answer = &#x27;챙김&#x27;\n    else:\n        answer = &#x27;안 챙김&#x27;\nelse:\n    answer = &#x27;안 챙김&#x27;\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data[&#x27;비&#x27;] and data[&#x27;바람셈&#x27;]:\n    print(&#x27;챙김&#x27;)\nelse:\n    print(&#x27;안 챙김&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;챙김\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;안 챙김\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;안 챙김\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="loop-1"><h2>반복문 · for</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 8.03초</p>
+<p><b>내용 검토:</b> 적합: 간식 가격을 합하는 짧은 생활 장면이며 실행과 별도 풀이가 일치했습니다.</p>
+<h3>간식비 합계</h3><p>오늘 산 간식 가격이 목록으로 적혀 있어요.</p><p><b>간식에 쓴 돈이 모두 얼마인지 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>간식 세 개</td><td><code>[1200, 800, 1500]</code></td><td>3500</td></tr>
+<tr><td>간식 네 개</td><td><code>[700, 900, 400, 1000]</code></td><td>3000</td></tr>
+<tr><td>빈 영수증</td><td><code>[]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;total = 0\nfor price in data:\n    total += price\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;print(sum(data))&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="loop-2"><h2>반복문 · while</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.67초</p>
+<p><b>내용 검토:</b> 적합: 모은 용돈이 목표에 도달하는 주 수를 확인하는 상황으로 while과 자연스럽게 연결됩니다.</p>
+<h3>용돈통 모으기</h3><p>용돈통에 매주 모은 금액이 순서대로 적혀 있어요. 목표 금액도 함께 정해져 있어요.</p><p><b>처음으로 목표 금액 이상이 되는 주 번호를 구하고, 끝까지 모아도 안 되면 없음이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>여유 있게 달성</td><td><code>{&#x27;모은돈&#x27;:[2000, 3000, 2500, 4000], &#x27;목표&#x27;:7000}</code></td><td>3</td></tr>
+<tr><td>딱 맞게 달성</td><td><code>{&#x27;모은돈&#x27;:[1500, 1500, 2000], &#x27;목표&#x27;:5000}</code></td><td>3</td></tr>
+<tr><td>끝까지 부족</td><td><code>{&#x27;모은돈&#x27;:[1000, 1000, 1000], &#x27;목표&#x27;:4000}</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;i = 0\ntotal = 0\nanswer = &#x27;없음&#x27;\nwhile i &lt; len(data[&#x27;모은돈&#x27;]):\n    total += data[&#x27;모은돈&#x27;][i]\n    if total &gt;= data[&#x27;목표&#x27;]:\n        answer = i + 1\n        break\n    i += 1\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nweek = &#x27;없음&#x27;\nfor i, money in enumerate(data[&#x27;모은돈&#x27;], start=1):\n    total += money\n    if total &gt;= data[&#x27;목표&#x27;]:\n        week = i\n        break\nprint(week)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;3\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;없음\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="loop-3"><h2>반복문 · 중첩 반복</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 15.04초</p>
+<p><b>내용 검토:</b> 검토 필요: 메뉴별 횟수를 더하는 데 이름과 숫자를 모두 훑고 타입을 확인합니다. 중첩 반복을 사용하려고 코드가 복잡해진 사례입니다.</p>
+<h3>급식 등장 횟수</h3><p>이번 주 급식표에 메뉴 이름과 나온 횟수가 함께 적혀 있어요.</p><p><b>적힌 횟수를 모두 더한 값을 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>보통 기록</td><td><code>[[&#x27;카레&#x27;, 2], [&#x27;국수&#x27;, 1], [&#x27;김밥&#x27;, 3]]</code></td><td>6</td></tr>
+<tr><td>두 메뉴 기록</td><td><code>[[&#x27;볶음밥&#x27;, 4], [&#x27;우동&#x27;, 2]]</code></td><td>6</td></tr>
+<tr><td>빈 기록</td><td><code>[]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;total = 0\nfor row in data:\n    count = 0\n    for value in row:\n        if type(value) == int:\n            count = value\n    total += count\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nfor item in data:\n    total += item[1]\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;6\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;6\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="loop-4"><h2>반복문 · 누적·세기</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 9.12초</p>
+<p><b>내용 검토:</b> 적합: 급식비 합계라는 단순한 요청이며 누적 계산과 연결됩니다.</p>
+<h3>급식비 합계</h3><p>이번 주 급식비 목록이 적혀 있어요.</p><p><b>급식비를 모두 합한 금액을 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>나흘 기록</td><td><code>[3500, 3500, 4000, 3500]</code></td><td>14500</td></tr>
+<tr><td>이틀 기록</td><td><code>[4200, 3800]</code></td><td>8000</td></tr>
+<tr><td>빈 기록</td><td><code>[]</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;total = 0\nfor price in data:\n    total += price\nprint(total)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;total = 0\nfor x in data:\n    total += x\nprint(total)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;14500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;8000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="function-1"><h2>함수 · 정의·호출</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 9.69초</p>
+<p><b>내용 검토:</b> 적합: 무게에 따른 택배 요금 계산을 함수로 묶습니다. 기본 요금과 kg당 추가 금액이 드러납니다.</p>
+<h3>택배 요금 계산</h3><p>택배 무게와 기본 요금이 적혀 있어요. 1kg마다 700원이 더해져요.</p><p><b>택배를 보내는 데 드는 요금을 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>가벼운 택배</td><td><code>{&#x27;무게&#x27;: 2, &#x27;기본요금&#x27;: 3000}</code></td><td>4400</td></tr>
+<tr><td>보통 택배</td><td><code>{&#x27;무게&#x27;: 5, &#x27;기본요금&#x27;: 2500}</code></td><td>6000</td></tr>
+<tr><td>빈 상자</td><td><code>{&#x27;무게&#x27;: 0, &#x27;기본요금&#x27;: 4000}</code></td><td>4000</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;def 요금계산(무게, 기본요금):\n    return 기본요금 + 무게 * 700\n\n답 = 요금계산(data[&#x27;무게&#x27;], data[&#x27;기본요금&#x27;])\nprint(답)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;weight = data[&#x27;무게&#x27;]\nbase = data[&#x27;기본요금&#x27;]\nfee = base + weight * 700\nprint(fee)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;4400\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;6000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;4000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="function-2"><h2>함수 · 매개변수</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 11.65초</p>
+<p><b>내용 검토:</b> 적합: 음식값과 거리 두 값으로 배달비를 포함한 금액을 계산하며 기준 금액과 거리가 설명돼 있습니다.</p>
+<h3>배달비 계산</h3><p>음식값과 배달 거리가 적혀 있어요. 배달비는 2km까지 2000원이고, 그보다 멀면 1km마다 500원씩 더해요.</p><p><b>음식값에 배달비를 더해 모두 얼마인지 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>가까운 주문</td><td><code>{&#x27;음식값&#x27;: 12000, &#x27;거리&#x27;: 2}</code></td><td>14000</td></tr>
+<tr><td>조금 먼 주문</td><td><code>{&#x27;음식값&#x27;: 15000, &#x27;거리&#x27;: 5}</code></td><td>18500</td></tr>
+<tr><td>기준 바로 다음</td><td><code>{&#x27;음식값&#x27;: 9000, &#x27;거리&#x27;: 3}</code></td><td>11500</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;def total_price(food, distance):\n    fee = 2000\n    if distance &gt; 2:\n        fee = 2000 + (distance - 2) * 500\n    return food + fee\n\nanswer = total_price(data[&#x27;음식값&#x27;], data[&#x27;거리&#x27;])\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;food = data[&#x27;음식값&#x27;]\ndistance = data[&#x27;거리&#x27;]\nif distance &lt;= 2:\n    delivery = 2000\nelse:\n    delivery = 2000 + (distance - 2) * 500\nprint(food + delivery)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;14000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;18500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;11500\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="function-3"><h2>함수 · 반환값</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 10.0초</p>
+<p><b>내용 검토:</b> 적합: 주문 금액별 배달비 규칙을 짧게 설명하고 함수의 반환값으로 계산합니다.</p>
+<h3>배달비 계산</h3><p>주문 금액에 따라 배달비가 달라져요. 15000원 이상이면 배달비는 0원이고, 그보다 적으면 3000원이에요.</p><p><b>주문 금액의 배달비를 알려 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>작은 주문</td><td><code>12000</code></td><td>3000</td></tr>
+<tr><td>큰 주문</td><td><code>20000</code></td><td>0</td></tr>
+<tr><td>기준 금액</td><td><code>15000</code></td><td>0</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;def fee(price):\n    if price &gt;= 15000:\n        return 0\n    else:\n        return 3000\n\nanswer = fee(data)\nprint(answer)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;price = data\nif price &gt;= 15000:\n    print(0)\nelse:\n    print(3000)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;3000\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;0\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="basic-1"><h2>기초 문법 · 변수·자료형</h2>
+<p>생성·실행: 통과 · 별도 풀이: 일치 · 13.13초</p>
+<p><b>내용 검토:</b> 검토 필요: 통과 점수 확인은 자연스럽지만, 변수·자료형보다 조건문 연습에 가깝습니다.</p>
+<h3>수행평가 결과</h3><p>수행평가 점수가 적혀 있어요. 60점 이상이면 통과예요.</p><p><b>내 점수가 통과인지 알아내어 통과 또는 재도전이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>65점</td><td><code>65</code></td><td>통과</td></tr>
+<tr><td>82점</td><td><code>82</code></td><td>통과</td></tr>
+<tr><td>59점</td><td><code>59</code></td><td>재도전</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;if data &gt;= 60:\n    result = &#x27;통과&#x27;\nelse:\n    result = &#x27;재도전&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data &gt;= 60:\n    print(&#x27;통과&#x27;)\nelse:\n    print(&#x27;재도전&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;재도전\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="basic-2"><h2>기초 문법 · 입력·출력</h2>
+<p>생성·실행: 통과 · 별도 풀이: 미확인 또는 불일치 · 10.47초</p>
+<p><b>내용 검토:</b> 검토 필요: 입력의 어느 항목이 밥·반찬·국인지 충분히 정의되지 않아 별도 풀이와 결과가 달랐습니다.</p>
+<h3>급식표 읽기</h3><p>오늘 급식 메뉴가 쉼표로 적혀 있어요.</p><p><b>첫 번째 반찬과 국을 쉼표로 이어 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>기본 메뉴</td><td><code>&#x27;밥,멸치볶음,미역국,김치&#x27;</code></td><td>멸치볶음,미역국</td></tr>
+<tr><td>다른 메뉴</td><td><code>&#x27;볶음밥,계란말이,된장국,깍두기&#x27;</code></td><td>계란말이,된장국</td></tr>
+<tr><td>한 칸 메뉴</td><td><code>&#x27;밥&#x27;</code></td><td>없음</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nif len(parts) &gt;= 3:\n    result = f\&quot;{parts[1]},{parts[2]}\&quot;\nelse:\n    result = &#x27;없음&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;parts = data.split(&#x27;,&#x27;)\nif len(parts) &gt;= 3:\n    print(parts[1] + &#x27;,&#x27; + parts[2])\nelse:\n    print(&#x27;&#x27;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;멸치볶음,미역국\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;계란말이,된장국\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: false
+  },
+  &quot;problems&quot;: []
+}</pre></details>
+</article>
+<article id="basic-3"><h2>기초 문법 · 연산자</h2>
+<p>생성·실행: 실패 · 별도 풀이: 일치 · 14.81초</p>
+<p><b>내용 검토:</b> 검사 제약: 키 제한 문제 자체는 자연스럽습니다. 첫 입력과 셋째 입력 모두 통과가 나와 기존 반례 검사에서 거절했습니다.</p>
+<h3>키 확인</h3><p>놀이기구 안내판에 키 140cm 이상만 탈 수 있다고 적혀 있어요.</p><p><b>탈 수 있으면 통과, 아니면 재도전이라고 보여 주세요.</b></p>
+<table><tr><th>입력</th><th>값</th><th>실행 결과</th></tr>
+<tr><td>145cm</td><td><code>145</code></td><td>통과</td></tr>
+<tr><td>152cm</td><td><code>152</code></td><td>통과</td></tr>
+<tr><td>140cm</td><td><code>140</code></td><td>통과</td></tr>
+</table><details><summary>풀이와 검사 기록</summary><pre>{
+  &quot;solution&quot;: &quot;if data &gt;= 140:\n    result = &#x27;통과&#x27;\nelse:\n    result = &#x27;재도전&#x27;\nprint(result)&quot;,
+  &quot;solve&quot;: {
+    &quot;code&quot;: &quot;if data &gt;= 140:\n    print(\&quot;통과\&quot;)\nelse:\n    print(\&quot;재도전\&quot;)&quot;,
+    &quot;runs&quot;: [
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      },
+      {
+        &quot;output&quot;: &quot;통과\n&quot;,
+        &quot;error&quot;: &quot;&quot;
+      }
+    ],
+    &quot;same&quot;: true
+  },
+  &quot;problems&quot;: [
+    {
+      &quot;code&quot;: &quot;counter-same&quot;,
+      &quot;msg&quot;: &quot;반례의 결과가 첫 자료의 결과와 같아요.&quot;
+    }
+  ]
+}</pre></details>
+</article>

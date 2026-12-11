@@ -122,6 +122,27 @@ t('성공 보기 = 진짜 + 요행 함정', d['define'] == {'q': '어떤 결과�
 t('상황의 줄바꿈은 공백 하나로', quiet(_steps.build, 'for', EXAMPLE, '', None, [], fake(bad(situation='민지가 간식을 샀어요.\n얼마인지 알고 싶어요.')))['draft']['situation'] == '민지가 간식을 샀어요. 얼마인지 알고 싶어요.')
 t('validate_draft 가 정상 초안에 아무것도 안 낸다', _steps.validate_draft(d) == [], _steps.validate_draft(d))
 
+print('\n[입력은 리스트 하나 또는 값 최대 두 개]')
+for value in ['[]', '[1, 2, 3]', "[['우유', 1000], ['빵', 800]]", "'떡볶이,우동'", '140',
+              "{'주급': 3000, '가격': 20000}", "{'표': [['우유', 1000]], '찾을 것': '우유'}"]:
+    candidate = copy.deepcopy(d)
+    candidate['inputs'][0]['v'] = value
+    t(f'단순 입력 허용: {value}', not _steps.validate_draft(candidate), _steps.validate_draft(candidate))
+for value in ["{'현재': 1000, '주급': 3000, '가격': 20000}", "{'설정': {'가격': 1000}}",
+              "[{'이름': '우유', '가격': 1000}]", '[[[1, 2]]]', '(1, 2)', '{1, 2}', '{}']:
+    candidate = copy.deepcopy(d)
+    candidate['inputs'][2]['v'] = value
+    t(f'복잡한 입력 거절: {value}', any('d03: 입력은' in p for p in _steps.validate_draft(candidate)))
+complex_input = copy.deepcopy(GOOD)
+complex_input['inputs'][0]['v'] = "{'현재': 1000, '주급': 3000, '가격': 20000}"
+f = fake(complex_input, GOOD)
+fixed = quiet(_steps.build, 'for', EXAMPLE, '', None, [], f)['draft']
+t('입력 제한 위반 시 이유를 붙여 재생성한다', len(f.calls) == 2
+  and '값 최대 두 개' in f.calls[1]['messages'][-1]['content']
+  and fixed['inputs'][0]['v'] == GOOD['inputs'][0]['v'])
+t('예시와 문제 생성에 같은 입력 제한을 전달한다',
+  _steps.INPUT_RULE in _steps.EX_SYSTEM and _steps.INPUT_RULE in _steps.BUILD_SYSTEM)
+
 f = fake(bad(inputs=[{'name': '민지 영수증', 'v': '1500원, 800원'}] + GOOD['inputs'][1:]), GOOD)
 d = quiet(_steps.build, 'for', EXAMPLE, '', None, [], f)['draft']
 t('v 가 리터럴이 아니면 이유를 붙여 재요청', len(f.calls) == 2 and 'd01' in f.calls[1]['messages'][-1]['content'] and d['title'] == GOOD['title'],
@@ -175,7 +196,19 @@ quiet(_steps.build, 'dict', EXAMPLE, '', None, [], f)
 u = f.calls[0]['messages'][-1]['content']
 t('개념마다 모범 답안에 있어야 할 것을 말로 준다 (dict: 찾기형은 찾기형 그대로)', '딕셔너리를 직접 만든다' in u and '찾기형을 세기형으로 바꾸지 않는다' in u)
 sys_ = f.calls[0]['messages'][0]['content']
-t('sum()·len()·max() 한 번으로 풀리는 문제를 막는 줄', 'sum()·len()·max() 한 번으로 풀리면' in sys_)
+t('다른 풀이를 허용하고 모범 답안에서 개념을 연습한다', 'sum()·len()·max()로 풀 수 있어도 괜찮다' in sys_
+  and '모범 답안은 고른 개념을 사용한다' in sys_)
+t('인물·곤란한 사정·자료 출처를 강제하지 않는다', '인물 이름이나 곤란한 사정은 꼭 필요할 때만' in sys_
+  and '등장인물이나 장소를 세 개 만들 필요는 없다' in sys_)
+f = fake(bad(solution='print(f"{sum(data)}")'))
+quiet(_steps.build, 'split', EXAMPLE, '', None, [], f, type_detail='문자열 · 형식화')
+u = f.calls[0]['messages'][-1]['content']
+t('세부 유형에 맞는 지시를 주고 문자열 형식화를 나누기로 바꾸지 않는다',
+  'f-string 또는 .format()' in u and '.split()' not in u)
+f = fake({'examples': EX[:2] + [{'title': '명찰', 'situation': '명찰에 이름을 적어요.', 'why': '형식 맞추기'}]})
+quiet(_steps.examples, 'split', None, [], f, type_detail='문자열 · 형식화')
+t('소재를 고를 때부터 세부 유형 조건을 전달한다', '소재 선택에도 지킬 세부 유형 조건' in text(f)
+  and _steps.TYPE_NEED['문자열 · 형식화'] in text(f))
 t('정해진 낱말(없음·통과/재도전)은 요청에 적게 한다', '없으면 없음이라고 보여 주세요' in sys_)
 t('출력 낱말을 적은 요청(한 문장)은 문구 검사를 통과한다', not V(with_(brief='세 번째 이름을 구하고, 없으면 없음이라고 보여 주세요.'))
   and not V(with_(brief='60점 이상이면 통과, 아니면 재도전이라고 보여 주세요.')), V(with_(brief='세 번째 이름을 구하고, 없으면 없음이라고 보여 주세요.')))

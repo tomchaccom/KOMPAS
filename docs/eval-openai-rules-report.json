@@ -1,0 +1,960 @@
+{
+  "date": "2026-12-11T04:30:50.423096+09:00",
+  "summary": {
+    "provider": "openai",
+    "models": {
+      "examples_solve": "gpt-5.4-mini",
+      "build": "gpt-5.4"
+    },
+    "before": {
+      "samples": 96,
+      "generated": 92,
+      "valid": 81,
+      "valid_and_matched": 68,
+      "llm_calls": 342
+    },
+    "after": {
+      "samples": 32,
+      "generated": 29,
+      "valid": 29,
+      "valid_and_matched": 29,
+      "llm_calls": 102
+    },
+    "after_draws_including_targeted_retries": 36,
+    "after_llm_calls_including_history": 118,
+    "flagged_before_drafts": 13,
+    "newly_flagged_previously_valid": 12,
+    "remaining_static_issues": [],
+    "remaining_runtime_issues": []
+  },
+  "rule_frequencies_in_before_final_drafts": {
+    "counter.empty-axis": 2,
+    "code.out-of-bounds": 1,
+    "input.unstated-item": 1,
+    "output.separator": 2,
+    "output.mapping-format": 2,
+    "output.set-order": 4,
+    "output.duplicate-count": 1
+  },
+  "retry_feedback_frequencies": {
+    "output.set-order": 1,
+    "output.duplicate-count": 1
+  },
+  "flagged_before_drafts": [
+    {
+      "id": "string-3-s1",
+      "detail": "문자열 · 찾기·바꾸기",
+      "valid_before": true,
+      "matched_before": true,
+      "problems": [
+        "[counter.empty-axis] 빈 자료나 빈 결과를 확인하는 반례인데 자료와 결과가 모두 비어 있지 않아요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "split",
+        "title": "메시지 수정",
+        "situation": "친구에게 보낼 문장에 잘못 적은 '내일'을 '오늘'로 고쳐 보내려고 해요.",
+        "brief": "문장에서 '내일'을 '오늘'로 바꾼 결과를 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "한 번 틀림",
+            "v": "'내일 도서관에서 만나자'"
+          },
+          {
+            "id": "d02",
+            "name": "가운데 틀림",
+            "v": "'숙제 끝나면 내일 사진 보내 줄게'"
+          },
+          {
+            "id": "d03",
+            "name": "바꿀 말 없음",
+            "v": "'오늘 체육 준비물 챙겨 와'",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "문장 받기",
+            "decoy": false
+          },
+          {
+            "label": "틀린 말 찾기",
+            "decoy": false
+          },
+          {
+            "label": "바른 말로 바꾸기",
+            "decoy": false
+          },
+          {
+            "label": "결과 보여 주기",
+            "decoy": false
+          },
+          {
+            "label": "글자 수 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "고친 문장이나 그대로인 문장이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "text = data\nif text.find('내일') != -1:\n    result = text.replace('내일', '오늘')\nelse:\n    result = text\nprint(result)"
+      }
+    },
+    {
+      "id": "list-2-s2",
+      "detail": "리스트 · 삽입·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[counter.empty-axis] 빈 자료나 빈 결과를 확인하는 반례인데 자료와 결과가 모두 비어 있지 않아요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "index",
+        "title": "오늘 시간표",
+        "situation": "오늘 시간표가 순서대로 적혀 있어요.",
+        "brief": "4교시 과목을 보여 주고, 쉬는 시간은 빼고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "보통 시간표",
+            "v": "['국어', '수학', '과학', '미술', '쉬는 시간', '체육']"
+          },
+          {
+            "id": "d02",
+            "name": "쉬는 시간 앞",
+            "v": "['영어', '사회', '음악', '기술', '쉬는 시간', '도덕']"
+          },
+          {
+            "id": "d03",
+            "name": "쉬는 시간 없음",
+            "v": "['한문', '정보', '체육', '역사']",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "4교시 찾기",
+            "decoy": false
+          },
+          {
+            "label": "과목 꺼내기",
+            "decoy": false
+          },
+          {
+            "label": "쉬는 시간 빼기",
+            "decoy": false
+          },
+          {
+            "label": "결과 보여 주기",
+            "decoy": false
+          },
+          {
+            "label": "과목 수 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "4교시 과목과 쉬는 시간을 뺀 목록이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "subject = data[3]\nif '쉬는 시간' in data:\n    data.remove('쉬는 시간')\nprint([subject, data])"
+      }
+    },
+    {
+      "id": "list-2-s3",
+      "detail": "리스트 · 삽입·삭제",
+      "valid_before": false,
+      "matched_before": false,
+      "problems": [
+        "[code.out-of-bounds] 자료 중 무조건 실행되는 자리 조회·삭제가 범위를 벗어나는 경우가 있어요. 짧은 자료도 처리해 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "index",
+        "title": "좌석표 정리",
+        "situation": "체육대회 좌석 순서가 목록으로 적혀 있어요. 2번 자리에 '민준'을 넣고, 4번 자리에 있는 이름은 빼서 마지막 좌석표를 알려 주세요.",
+        "brief": "정리한 뒤 좌석표를 그대로 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "네 자리",
+            "v": "['수아', '지후', '서준', '하은']"
+          },
+          {
+            "id": "d02",
+            "name": "다섯 자리",
+            "v": "['유나', '도윤', '시우', '지아', '예준']"
+          },
+          {
+            "id": "d03",
+            "name": "한 자리",
+            "v": "['가온']",
+            "counter": true,
+            "axis": "count"
+          }
+        ],
+        "cards": [
+          {
+            "label": "2번 자리 넣기",
+            "decoy": false
+          },
+          {
+            "label": "4번 자리 빼기",
+            "decoy": false
+          },
+          {
+            "label": "좌석표 출력",
+            "decoy": false
+          },
+          {
+            "label": "이름 정렬",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "정리된 좌석표가 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "data.insert(1, '민준')\ndel data[3]\nprint(data)"
+      }
+    },
+    {
+      "id": "list-3-s1",
+      "detail": "리스트 · 추가·수정",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[input.unstated-item] 코드가 입력 자료를 바꿀 때 쓰는 고정 항목을 문제에 적어 주세요: 급식"
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "index",
+        "title": "급식 메뉴 추가",
+        "situation": "급식실 칠판에 적힌 메뉴 목록이 있고, 마지막에 오늘 메뉴를 하나 더 적어요.",
+        "brief": "마지막에 적힌 오늘 메뉴를 목록 맨 끝에 더한 뒤 전체 목록을 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "메뉴 두 개",
+            "v": "['김밥', '우동']"
+          },
+          {
+            "id": "d02",
+            "name": "메뉴 세 개",
+            "v": "['카레', '샐러드', '귤']"
+          },
+          {
+            "id": "d03",
+            "name": "빈 목록",
+            "v": "[]",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "마지막 자리 찾기",
+            "decoy": false
+          },
+          {
+            "label": "끝에 메뉴 넣기",
+            "decoy": false
+          },
+          {
+            "label": "전체 목록 보기",
+            "decoy": false
+          },
+          {
+            "label": "첫 메뉴 꺼내기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "오늘 메뉴가 맨 끝에 더해진 목록이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "today = '급식'\nif data == []:\n    data.append(today)\nelse:\n    last = data[len(data) - 1]\n    data.append(today)\nprint(data)"
+      }
+    },
+    {
+      "id": "list-4-s1",
+      "detail": "리스트 · 정렬·뒤집기",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.separator] 여러 값을 이어 보여 줄 때의 구분자를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "for",
+        "title": "급식 메뉴 순서",
+        "situation": "오늘 급식 메뉴가 적힌 순서대로 적혀 있어요.",
+        "brief": "순서를 거꾸로 이어서 보여 주고, 메뉴가 없으면 없음이라고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "메뉴 세 가지",
+            "v": "['밥', '국', '김치']"
+          },
+          {
+            "id": "d02",
+            "name": "메뉴 두 가지",
+            "v": "['우유', '빵']"
+          },
+          {
+            "id": "d03",
+            "name": "빈 메뉴",
+            "v": "[]",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "빈 메뉴 확인",
+            "decoy": false
+          },
+          {
+            "label": "뒤에서부터 보기",
+            "decoy": false
+          },
+          {
+            "label": "차례대로 잇기",
+            "decoy": false
+          },
+          {
+            "label": "없음 표시",
+            "decoy": false
+          },
+          {
+            "label": "가나다순 정렬",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "거꾸로 이은 메뉴 이름들이나 없음이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "if data == []:\n    result = '없음'\nelse:\n    result = ''\n    first = True\n    for i in range(len(data) - 1, -1, -1):\n        if first:\n            result = data[i]\n            first = False\n        else:\n            result += ',' + data[i]\nprint(result)"
+      }
+    },
+    {
+      "id": "tuple-2-s3",
+      "detail": "튜플 · 언패킹",
+      "valid_before": true,
+      "matched_before": true,
+      "problems": [
+        "[output.separator] 여러 값을 이어 보여 줄 때의 구분자를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "index",
+        "title": "영화 정보",
+        "situation": "영화 정보에 제목과 상영 시간이 적혀 있어요.",
+        "brief": "제목과 상영 시간을 한 줄로 이어 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "오전 상영",
+            "v": "['하늘 여행', '10:30']"
+          },
+          {
+            "id": "d02",
+            "name": "저녁 상영",
+            "v": "['별빛 극장', '19:00']"
+          },
+          {
+            "id": "d03",
+            "name": "짧은 제목",
+            "v": "['봄', '09:05']",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "자료 통째로 받기",
+            "decoy": false
+          },
+          {
+            "label": "두 값으로 나누기",
+            "decoy": false
+          },
+          {
+            "label": "제목 꺼내기",
+            "decoy": false
+          },
+          {
+            "label": "시간 붙여 쓰기",
+            "decoy": false
+          },
+          {
+            "label": "마지막 값만 보기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "제목과 상영 시간이 한 줄로 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "info = tuple(data[:])\ntitle, time = info\nresult = title + ' ' + time\nprint(result)"
+      }
+    },
+    {
+      "id": "dict-2-s1",
+      "detail": "딕셔너리 · 추가·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.mapping-format] 표 전체를 출력하려면 이름과 값을 어떤 모양으로 보여 줄지 요청에 적어 주세요. 특정 항목의 값이나 개수를 물어도 돼요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "dict",
+        "title": "간식 재고 정리",
+        "situation": "매점 간식 이름과 남은 개수가 적혀 있어요.",
+        "brief": "'김밥'을 3개로 넣고, '우유'는 지운 뒤 남아 있는 재고를 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "우유 있음",
+            "v": "[['과자', 5], ['우유', 2], ['사탕', 7]]"
+          },
+          {
+            "id": "d02",
+            "name": "항목 더 많음",
+            "v": "[['우유', 1], ['젤리', 4], ['빵', 2], ['껌', 6]]"
+          },
+          {
+            "id": "d03",
+            "name": "김밥만 있음",
+            "v": "[['김밥', 1]]",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "재고표 만들기",
+            "decoy": false
+          },
+          {
+            "label": "김밥 넣기",
+            "decoy": false
+          },
+          {
+            "label": "우유 지우기",
+            "decoy": false
+          },
+          {
+            "label": "재고 보여 주기",
+            "decoy": false
+          },
+          {
+            "label": "이름순 정렬",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "우유가 없고 김밥이 3개인 재고표가 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "stock = dict(data)\nstock['김밥'] = 3\nif '우유' in stock:\n    del stock['우유']\nprint(stock)"
+      }
+    },
+    {
+      "id": "dict-2-s3",
+      "detail": "딕셔너리 · 추가·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.mapping-format] 표 전체를 출력하려면 이름과 값을 어떤 모양으로 보여 줄지 요청에 적어 주세요. 특정 항목의 값이나 개수를 물어도 돼요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "dict",
+        "title": "가게 재고",
+        "situation": "상품 이름과 남은 수량이 적혀 있어요. 새 상품 '우유' 3개를 등록하고, 수량이 0인 상품은 재고표에서 지워요.",
+        "brief": "바뀐 재고표를 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "기본 재고",
+            "v": "[['빵', 5], ['사과', 0], ['달걀', 2]]"
+          },
+          {
+            "id": "d02",
+            "name": "품절 둘",
+            "v": "[['빵', 0], ['주스', 4], ['과자', 0]]"
+          },
+          {
+            "id": "d03",
+            "name": "우유만 남음",
+            "v": "[['우유', 0]]",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "재고표 만들기",
+            "decoy": false
+          },
+          {
+            "label": "우유 등록",
+            "decoy": false
+          },
+          {
+            "label": "품절 지우기",
+            "decoy": false
+          },
+          {
+            "label": "재고표 출력",
+            "decoy": false
+          },
+          {
+            "label": "이름순 정렬",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "바뀐 재고표가 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "stock = dict(data)\nstock['우유'] = 3\nremove_keys = []\nfor name in stock:\n    if stock[name] == 0:\n        remove_keys.append(name)\nfor name in remove_keys:\n    del stock[name]\nprint(stock)"
+      }
+    },
+    {
+      "id": "set-2-s1",
+      "detail": "집합 · 집합 연산",
+      "valid_before": true,
+      "matched_before": true,
+      "problems": [
+        "[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "set",
+        "title": "중복 신청 명단",
+        "situation": "운동부와 과학부 신청 명단이 있어요.",
+        "brief": "두 동아리 모두 신청한 이름을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "겹치는 이름 둘",
+            "v": "{'운동부':['민준','서연','하준'],'과학부':['서연','지우','민준']}"
+          },
+          {
+            "id": "d02",
+            "name": "겹치는 이름 하나",
+            "v": "{'운동부':['도윤','시아'],'과학부':['지호','도윤','유나']}"
+          },
+          {
+            "id": "d03",
+            "name": "겹치는 이름 없음",
+            "v": "{'운동부':['가람','나봄'],'과학부':['다온','라온']}",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "명단 꺼내기",
+            "decoy": false
+          },
+          {
+            "label": "이름 모으기",
+            "decoy": false
+          },
+          {
+            "label": "같은 이름 찾기",
+            "decoy": false
+          },
+          {
+            "label": "글자로 잇기",
+            "decoy": false
+          },
+          {
+            "label": "신청 순서 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "겹치는 이름들이나 없음이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "a = set(data['운동부'])\nb = set(data['과학부'])\nsame = sorted(a & b)\nif same:\n    result = ','.join(same)\nelse:\n    result = '없음'\nprint(result)"
+      }
+    },
+    {
+      "id": "set-2-s3",
+      "detail": "집합 · 집합 연산",
+      "valid_before": true,
+      "matched_before": true,
+      "problems": [
+        "[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "set",
+        "title": "반납할 책 찾기",
+        "situation": "읽은 책 목록과 반납할 책 목록이 적혀 있어요.",
+        "brief": "두 목록에 모두 있는 책 제목을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "겹치는 책 둘",
+            "v": "{'읽은 책':['수학','과학','역사'],'반납할 책':['과학','미술','역사']}"
+          },
+          {
+            "id": "d02",
+            "name": "겹치는 책 하나",
+            "v": "{'읽은 책':['소설','음악'],'반납할 책':['음악','체육']}"
+          },
+          {
+            "id": "d03",
+            "name": "겹치는 책 없음",
+            "v": "{'읽은 책':['영어'],'반납할 책':['수학','과학']}",
+            "counter": true,
+            "axis": "empty"
+          }
+        ],
+        "cards": [
+          {
+            "label": "두 목록 꺼내기",
+            "decoy": false
+          },
+          {
+            "label": "같은 책만 찾기",
+            "decoy": false
+          },
+          {
+            "label": "차례대로 정리",
+            "decoy": false
+          },
+          {
+            "label": "쉼표로 묶기",
+            "decoy": false
+          },
+          {
+            "label": "책 수 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "같은 책 제목들 또는 없음이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "common = set(data['읽은 책']) & set(data['반납할 책'])\nif common:\n    answer = ','.join(sorted(common))\nelse:\n    answer = '없음'\nprint(answer)"
+      }
+    },
+    {
+      "id": "set-4-s1",
+      "detail": "집합 · 추가·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "set",
+        "title": "반납 목록",
+        "situation": "도서관 반납 목록에 책 이름이 적혀 있고, 지금 돌려줄 책 이름이 함께 있어요.",
+        "brief": "반납 목록에 이 책까지 넣었을 때 책 이름들을 쉼표로 이어 보여 주고, 없으면 없음이라고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "같은 책 없음",
+            "v": "{'목록':['해와 달','과학 실험'], '책':'세계 여행'}"
+          },
+          {
+            "id": "d02",
+            "name": "세 권 반납",
+            "v": "{'목록':['수수께끼','곤충 관찰','옛이야기'], '책':'바다 생물'}"
+          },
+          {
+            "id": "d03",
+            "name": "이미 적힌 책",
+            "v": "{'목록':['별자리','식물 도감'], '책':'별자리'}",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "이름 모으기",
+            "decoy": false
+          },
+          {
+            "label": "책 더하기",
+            "decoy": false
+          },
+          {
+            "label": "순서 정리",
+            "decoy": false
+          },
+          {
+            "label": "쉼표로 잇기",
+            "decoy": false
+          },
+          {
+            "label": "개수 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "책 이름들이 쉼표로 이어져 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "books = set(data['목록'])\nbooks.add(data['책'])\nresult = sorted(books)\nif result:\n    answer = ','.join(result)\nelse:\n    answer = '없음'\nprint(answer)"
+      }
+    },
+    {
+      "id": "set-4-s2",
+      "detail": "집합 · 추가·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.set-order] 집합에서 나온 이름을 이어 보여 줄 때는 가나다순 등 출력 순서를 요청에 적어 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "set",
+        "title": "체육 참여자",
+        "situation": "체육 참여자 목록이 있고, 늦게 온 친구 이름 하나를 더 적으려 해요.",
+        "brief": "늦게 온 친구까지 넣은 최종 참여자를 쉼표로 이어 보여 주고, 아무도 없으면 없음이라고 보여 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "세 명과 한 명",
+            "v": "{'목록': ['민준', '서연', '하준'], '이름': '지우'}"
+          },
+          {
+            "id": "d02",
+            "name": "한 명과 한 명",
+            "v": "{'목록': ['유나'], '이름': '도윤'}"
+          },
+          {
+            "id": "d03",
+            "name": "이미 있는 이름",
+            "v": "{'목록': ['민준', '서연'], '이름': '민준'}",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "이름 모으기",
+            "decoy": false
+          },
+          {
+            "label": "집합 만들기",
+            "decoy": false
+          },
+          {
+            "label": "이름 추가",
+            "decoy": false
+          },
+          {
+            "label": "이름 순서 정리",
+            "decoy": false
+          },
+          {
+            "label": "개수 세기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "최종 참여자 이름들이 쉼표로 이어져 나오거나, 없으면 없음이 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "people = set(data['목록'])\npeople.add(data['이름'])\nif len(people) == 0:\n    answer = '없음'\nelse:\n    answer = ','.join(sorted(people))\nprint(answer)"
+      }
+    },
+    {
+      "id": "set-4-s3",
+      "detail": "집합 · 추가·삭제",
+      "valid_before": true,
+      "matched_before": false,
+      "problems": [
+        "[output.duplicate-count] 같은 항목이 반복되는 자료예요. 항목 수인지 종류 수인지 요청에서 구별해 주세요."
+      ],
+      "draft": {
+        "kind": "code",
+        "concept": "set",
+        "title": "대출 목록 추가",
+        "situation": "빌린 책 제목이 적힌 목록이 있고, 여기에 새 책 제목 하나를 대출 목록에 넣으려고 해요.",
+        "brief": "새 책 제목까지 반영한 뒤 남는 책 제목 수를 알려 주세요.",
+        "inputs": [
+          {
+            "id": "d01",
+            "name": "다른 책 추가",
+            "v": "{'목록': ['수학', '과학', '사회'], '새책': '국어'}"
+          },
+          {
+            "id": "d02",
+            "name": "한 권 더 추가",
+            "v": "{'목록': ['모험', '추리'], '새책': '역사'}"
+          },
+          {
+            "id": "d03",
+            "name": "같은 책 추가",
+            "v": "{'목록': ['로봇', '우주', '로봇'], '새책': '우주'}",
+            "counter": true,
+            "axis": "boundary"
+          }
+        ],
+        "cards": [
+          {
+            "label": "목록 살펴보기",
+            "decoy": false
+          },
+          {
+            "label": "묶음 만들기",
+            "decoy": false
+          },
+          {
+            "label": "새 제목 넣기",
+            "decoy": false
+          },
+          {
+            "label": "남은 수 세기",
+            "decoy": false
+          },
+          {
+            "label": "가장 긴 제목 찾기",
+            "decoy": true
+          }
+        ],
+        "define": {
+          "q": "어떤 결과가 나오면 성공일까요?",
+          "options": [
+            {
+              "v": "책 제목 수가 맞게 나오면 성공",
+              "trap": null
+            },
+            {
+              "v": "에러 없이 끝나기만 하면 성공",
+              "trap": "luck"
+            }
+          ]
+        },
+        "solution": "books = set(data['목록'])\nbooks.add(data['새책'])\nprint(len(books))"
+      }
+    }
+  ]
+}

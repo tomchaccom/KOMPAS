@@ -296,6 +296,18 @@ t('solcheck error 조사: 받침 있으면 으로, ㄹ·없으면 로', ['영수
 t('solcheck timeout', codes(dr, [{ output: '', error: CC.pyerr.TIMEOUT }, ok2[1]], ['For']) === 'timeout');
 t('solcheck concept', codes(dr, ok2, ['While']) === 'concept');
 t('solcheck counter-same', codes(dr, [ok2[0], { output: ' 3\n', error: '' }], ['For']) === 'counter-same');
+const boundaryDraft = { concept: 'if', inputs: [{}, {}, { counter: true, axis: 'boundary' }] };
+const boundaryRuns = [{ output: '통과', error: '' }, { output: '재도전', error: '' }, { output: '통과', error: '' }];
+t('경계값: 첫 결과와 같아도 다른 자료에서 반대 결과를 확인하면 허용', codes(boundaryDraft, boundaryRuns, ['If']) === '');
+t('경계값: 세 자료의 결과가 모두 같으면 거절', codes(boundaryDraft, [boundaryRuns[0], boundaryRuns[0], boundaryRuns[0]], ['If']) === 'counter-same');
+t('개수 반례는 기존대로 첫 자료와 달라야 한다', codes({ concept: 'if', inputs: [{}, {}, { counter: true, axis: 'count' }] }, boundaryRuns, ['If']) === 'counter-same');
+t('에러가 난 자료를 경계값의 반대 결과로 보지 않는다', codes(boundaryDraft, [boundaryRuns[0], { output: '재도전', error: 'x' }, boundaryRuns[2]], ['If']) === 'error,counter-same');
+const emptyDraft = { concept: 'for', inputs: [{ v: '[1]' }, { v: '[2]' }, { v: '[3]', counter: true, axis: 'empty' }] };
+t('빈 결과 반례인데 자료·결과가 모두 남으면 거절', codes(emptyDraft, [{output:'1'}, {output:'2'}, {output:'3'}], ['For']) === 'counter-empty');
+t('비어 있지 않은 자료라도 결과가 0이면 허용', codes(emptyDraft, [{output:'1'}, {output:'2'}, {output:'0'}], ['For']) === '');
+t('음수 부호가 붙은 실수 0도 빈 결과로 허용', codes(emptyDraft, [{output:'1'}, {output:'2'}, {output:'-0.0'}], ['For']) === '');
+t('비어 있지 않은 자료라도 없음 결과이면 허용', codes(emptyDraft, [{output:'1'}, {output:'2'}, {output:'없음'}], ['For']) === '');
+t('빈 자료에서 기본값을 출력하는 반례도 허용', codes({ concept:'for', inputs:[{v:'[1]'}, {v:'[2]'}, {v:'[]', axis:'empty'}] }, [{output:'1'}, {output:'2'}, {output:'기본값'}], ['For']) === '');
 t('solcheck shape: 빈 출력·여러 줄·200자 초과', ['', '1\n2', 'x'.repeat(201)].every(o => codes({ concept: 'for', inputs: [{}, {}] }, [{ output: o, error: '' }, { output: 'z', error: '' }], ['For']) === 'shape'));
 t('solcheck count-not-number', codes({ concept: 'for', brief: '몇 개?', inputs: [{}, {}] }, [{ output: 'abc', error: '' }, { output: '2', error: '' }], ['For']) === 'count-not-number');
 t('hardcodeOption 조사 계산', CM.hardcodeOption('주문서 1', '7').v === '주문서 1의 답과 같은 7이 나오면 성공' && CM.hardcodeOption('주문서 1', '7').trap === 'hardcode');

@@ -1,0 +1,102 @@
+{
+  "provider": "openai",
+  "models": {
+    "build": "gpt-5.4",
+    "solve": "gpt-5.4-mini"
+  },
+  "draft": {
+    "kind": "code",
+    "concept": "for",
+    "title": "간식 영수증",
+    "situation": "오늘 산 간식 가격을 적어 두었어요.",
+    "brief": "간식에 쓴 돈이 모두 얼마인지 알려 주세요.",
+    "inputs": [
+      {
+        "id": "d01",
+        "name": "간식 세 개",
+        "v": "[1200, 800, 1500]"
+      },
+      {
+        "id": "d02",
+        "name": "간식 두 개",
+        "v": "[2000, 500]"
+      },
+      {
+        "id": "d03",
+        "name": "빈 영수증",
+        "v": "[]",
+        "counter": true,
+        "axis": "empty"
+      }
+    ],
+    "cards": [
+      {
+        "label": "합계 시작",
+        "decoy": false
+      },
+      {
+        "label": "가격 하나씩 보기",
+        "decoy": false
+      },
+      {
+        "label": "금액 더하기",
+        "decoy": false
+      },
+      {
+        "label": "합계 보여 주기",
+        "decoy": false
+      },
+      {
+        "label": "가장 큰 값 찾기",
+        "decoy": true
+      }
+    ],
+    "define": {
+      "q": "어떤 결과가 나오면 성공일까요?",
+      "options": [
+        {
+          "v": "간식에 쓴 돈의 합계가 나오면 성공",
+          "trap": null
+        },
+        {
+          "v": "에러 없이 끝나기만 하면 성공",
+          "trap": "luck"
+        }
+      ]
+    },
+    "solution": "total = 0\nfor price in data:\n    total += price\nprint(total)"
+  },
+  "runs": [
+    {
+      "output": "3500\n",
+      "error": ""
+    },
+    {
+      "output": "2500\n",
+      "error": ""
+    },
+    {
+      "output": "0\n",
+      "error": ""
+    }
+  ],
+  "problems": [],
+  "solve": {
+    "code": "total = 0\nfor x in data:\n    total += x\nprint(total)",
+    "runs": [
+      {
+        "output": "3500\n",
+        "error": ""
+      },
+      {
+        "output": "2500\n",
+        "error": ""
+      },
+      {
+        "output": "0\n",
+        "error": ""
+      }
+    ],
+    "same": true
+  }
+}
